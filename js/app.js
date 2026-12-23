@@ -1,0 +1,537 @@
+/* ========================================
+   RV 生活家 · App Logic
+   ======================================== */
+
+// ===== 数据 =====
+const posts = [
+    { id: 1, avatar: null, nickname: "房车老张", time: "2小时前", location: "青海湖景区",
+      content: "今天的青海湖美得不像话！清晨的湖面像镜子一样，房车停在水边，开门就是风景。",
+      images: ["https://picsum.photos/seed/p1a/600/400","https://picsum.photos/seed/p1b/600/400"],
+      likes: 328, comments: 56, liked: false },
+    { id: 2, avatar: null, nickname: "旅行家小李", time: "5小时前", location: "三亚市",
+      content: "在三亚湾营地过夜第三天了，水质清澈，傍晚能看见日落。营地设施齐全，强烈推荐带泳衣！",
+      images: ["https://picsum.photos/seed/p2a/600/400","https://picsum.photos/seed/p2b/600/400","https://picsum.photos/seed/p2c/600/400"],
+      likes: 215, comments: 42, liked: false },
+    { id: 3, avatar: null, nickname: "RV生活家", time: "昨天", location: "成都市",
+      content: "刚从川藏线回来，分享几个经验：\n1. 高海拔地区提前备氧气瓶\n2. 限高杆一定要注意！\n3. 部分路段没信号，下载离线地图\n\n川藏线绝对是人生必走路线！",
+      images: ["https://picsum.photos/seed/p3a/600/400"],
+      likes: 892, comments: 134, liked: true },
+    { id: 4, avatar: null, nickname: "山野露营家", time: "昨天", location: "杭州市",
+      content: "周末带家人去莫干山附近找了个小众营地，人少景美，小朋友玩得很开心。",
+      images: ["https://picsum.photos/seed/p4a/600/400","https://picsum.photos/seed/p4b/600/400","https://picsum.photos/seed/p4c/600/400","https://picsum.photos/seed/p4d/600/400"],
+      likes: 176, comments: 28, liked: false },
+    { id: 5, avatar: null, nickname: "在路上的人", time: "2天前", location: "西安市",
+      content: "西安周边有几个不错的房车停靠点，大雁塔附近有个停车场可以过夜。古城墙下的房车生活，别有一番风味。",
+      images: [], likes: 94, comments: 15, liked: false },
+    { id: 6, avatar: null, nickname: "北极星号船长", time: "2天前", location: "乌鲁木齐市",
+      content: "独库公路自驾完成！全程561公里。沿途从险峻雪山到巴音布鲁克草原，再到库车大峡谷，值得每一位房车爱好者来挑战！",
+      images: ["https://picsum.photos/seed/p6a/600/400","https://picsum.photos/seed/p6b/600/400"],
+      likes: 1203, comments: 218, liked: true },
+    { id: 7, avatar: null, nickname: "阳光房车族", time: "3天前", location: "拉萨市",
+      content: "在拉萨河畔的营地驻扎了一周，每天早上推开窗就能看到布达拉宫。准备了红景天和氧气罐，整体还好。",
+      images: ["https://picsum.photos/seed/p7a/600/400"],
+      likes: 567, comments: 89, liked: false },
+    { id: 8, avatar: null, nickname: "小露同学", time: "4天前", location: "昆明市",
+      content: "昆明滇池边的房车营地，春天可以看海鸥！附近还有湿地公园可以散步，非常适合家庭出游。",
+      images: ["https://picsum.photos/seed/p8a/600/400","https://picsum.photos/seed/p8b/600/400"],
+      likes: 243, comments: 37, liked: false }
+];
+
+const camps = [
+    { id: 1, name: "青海湖房车营地", location: "青海省青海湖景区东入口", distance: "12.5", price: "198", rating: "4.8",
+      facilities: ["水电桩","排污","淋浴","WiFi","餐饮"], available: true,
+      description: "位于青海湖景区东入口，营地紧邻湖边，可近距离观赏青海湖日出。配套设施完善。" },
+    { id: 2, name: "三亚湾海滨房车营地", location: "海南省三亚市三亚湾路", distance: "8.3", price: "268", rating: "4.6",
+      facilities: ["水电桩","排污","淋浴","WiFi","泳池","烧烤区"], available: true,
+      description: "三亚湾一线海景营地，出门即是沙滩。配有无边泳池和户外烧烤区。" },
+    { id: 3, name: "玉龙雪山脚下营地", location: "云南省丽江市玉龙县白沙镇", distance: "35.2", price: "158", rating: "4.9",
+      facilities: ["水电桩","排污","淋浴"], available: true,
+      description: "坐落在玉龙雪山脚下，海拔3100米，可远眺雪山全景。" },
+    { id: 4, name: "西安曲江房车营地", location: "陕西省西安市曲江新区", distance: "5.7", price: "128", rating: "4.3",
+      facilities: ["水电桩","排污","淋浴","WiFi"], available: true,
+      description: "紧邻大雁塔和大唐不夜城，交通便利。" },
+    { id: 5, name: "拉萨河畔房车营地", location: "西藏自治区拉萨市慈觉林村", distance: "42.0", price: "188", rating: "4.7",
+      facilities: ["水电桩","排污","淋浴","WiFi"], available: false,
+      description: "拉萨河畔的高原营地，可远眺布达拉宫，海拔3650米。" },
+    { id: 6, name: "杭州西溪房车营地", location: "浙江省杭州市西湖区西溪湿地", distance: "15.8", price: "168", rating: "4.5",
+      facilities: ["水电桩","排污","淋浴","WiFi","自行车租赁"], available: true,
+      description: "位于西溪国家湿地公园内，环境清幽，四季皆宜。" },
+    { id: 7, name: "新疆天山房车营地", location: "新疆维吾尔自治区伊犁州", distance: "68.3", price: "138", rating: "4.4",
+      facilities: ["水电桩","排污","淋浴"], available: true,
+      description: "天山脚下的大草原营地，夏季花开，冬季可滑雪。" }
+];
+
+const friends = [
+    { id: 1, name: "房车老张", desc: "依维柯C型 · 京A·RV666", online: true },
+    { id: 2, name: "旅行家小李", desc: "全顺B型 · 粤B·RV88", online: true },
+    { id: 3, name: "RV生活家", desc: "梦旅房车 · 川A·RV007", online: false },
+    { id: 4, name: "山野露营家", desc: "大通C型 · 浙A·RV520", online: true },
+    { id: 5, name: "在路上的人", desc: "依维柯C型 · 陕A·RV318", online: false },
+    { id: 6, name: "北极星号船长", desc: "五十铃D-MAX · 新A·RV168", online: false },
+    { id: 7, name: "阳光房车族", desc: "全顺B型 · 藏A·RV886", online: true },
+    { id: 8, name: "小露同学", desc: "大通C型 · 云A·RV2024", online: false },
+    { id: 9, name: "沙漠之鹰", desc: "曼恩房车 · 新B·RV007", online: true },
+    { id: 10, name: "海岸线", desc: "依维柯C型 · 琼A·RV369", online: false }
+];
+
+const forecastData = [
+    { day: "今天", icon: "fas fa-sun", text: "晴", high: 26, low: 14 },
+    { day: "明天", icon: "fas fa-cloud-sun", text: "多云", high: 24, low: 13 },
+    { day: "周一", icon: "fas fa-cloud", text: "阴", high: 22, low: 12 },
+    { day: "周二", icon: "fas fa-cloud-rain", text: "小雨", high: 20, low: 11 },
+    { day: "周三", icon: "fas fa-sun", text: "晴", high: 25, low: 13 },
+    { day: "周四", icon: "fas fa-cloud-sun", text: "多云", high: 27, low: 15 },
+    { day: "周五", icon: "fas fa-sun", text: "晴", high: 28, low: 16 }
+];
+
+const alertData = [
+    { level: "yellow", levelText: "黄色预警", type: "大风预警",
+      area: "新疆北部、甘肃西部、内蒙古中西部",
+      time: "今日10:00 至 明日18:00",
+      description: "阵风可达8到9级，请注意加固车顶行李，避开广告牌密集区域。" },
+    { level: "blue", levelText: "蓝色预警", type: "低温预警",
+      area: "青海、西藏北部、四川西北部",
+      time: "今日08:00 至 后日08:00",
+      description: "最低气温将下降6到8度，房车水箱和管道请注意防冻。" }
+];
+
+const cityWeatherDB = {
+    "北京": { temp: 2, icon: "fas fa-cloud", text: "多云", wind: "北风3级" },
+    "上海": { temp: 16, icon: "fas fa-cloud-sun", text: "晴转多云", wind: "东南风2级" },
+    "广州": { temp: 22, icon: "fas fa-sun", text: "晴", wind: "北风2级" },
+    "成都": { temp: 12, icon: "fas fa-cloud", text: "阴", wind: "微风" },
+    "昆明": { temp: 18, icon: "fas fa-sun", text: "晴", wind: "西南风2级" },
+    "三亚": { temp: 28, icon: "fas fa-sun", text: "晴", wind: "海风3级" },
+    "西安": { temp: 5, icon: "fas fa-cloud-sun", text: "多云", wind: "北风2级" },
+    "乌鲁木齐": { temp: -8, icon: "fas fa-snowflake", text: "晴", wind: "西北风4级" },
+    "拉萨": { temp: 8, icon: "fas fa-sun", text: "晴", wind: "微风" },
+    "杭州": { temp: 15, icon: "fas fa-cloud-sun", text: "晴转多云", wind: "东北风2级" },
+    "兰州": { temp: 0, icon: "fas fa-cloud", text: "阴", wind: "北风3级" },
+    "西宁": { temp: -2, icon: "fas fa-sun", text: "晴", wind: "微风" },
+    "呼和浩特": { temp: -5, icon: "fas fa-cloud-sun", text: "多云", wind: "西北风3级" },
+    "哈尔滨": { temp: -12, icon: "fas fa-snowflake", text: "晴", wind: "北风4级" },
+    "武汉": { temp: 14, icon: "fas fa-cloud-sun", text: "多云", wind: "东南风2级" },
+    "重庆": { temp: 15, icon: "fas fa-cloud", text: "阴天", wind: "微风" },
+    "桂林": { temp: 20, icon: "fas fa-sun", text: "晴", wind: "北风1级" },
+    "大理": { temp: 17, icon: "fas fa-sun", text: "晴", wind: "西南风2级" },
+    "敦煌": { temp: -3, icon: "fas fa-sun", text: "晴", wind: "北风3级" },
+    "喀什": { temp: 5, icon: "fas fa-cloud-sun", text: "多云", wind: "东北风2级" }
+};
+
+const tips = [
+    "长途行驶前请检查轮胎气压（包括备胎）、刹车系统和水电连接，确保一切正常后再出发。",
+    "房车限高是关键！C型房车一般不超过3.5米，出发前务必确认路线中桥梁隧道的限高。",
+    "冬季出行记得排空房车水管中的存水，或者添加防冻液，避免水管冻裂。",
+    "选择营地时注意查看水电桩的位置，避免停车后线缆长度不够。",
+    "房车行驶时，所有物品要固定好，避免急刹车时发生危险。"
+];
+
+// ===== 工具函数 =====
+function $(s) { return document.querySelector(s); }
+function $$(s) { return document.querySelectorAll(s); }
+
+// ===== Tab 切换 =====
+const tabTitles = ["朋友圈", "工具", "车友", "社区", "我的"];
+
+function switchTab(index) {
+    $$('.nav-item').forEach(function(item, i) {
+        item.classList.toggle('active', i === index);
+    });
+    $$('.page').forEach(function(page, i) {
+        page.classList.toggle('active', i === index);
+    });
+    $('#topBarTitle').textContent = tabTitles[index];
+    window.scrollTo(0, 0);
+}
+
+// ===== 语音播报 =====
+let driveMode = false;
+let speechQueue = [];
+let isSpeaking = false;
+let lastAnnounceTime = 0;
+let lastAnnounceText = '';
+
+function speak(text, priority) {
+    if (!driveMode) return;
+    const now = Date.now();
+    if (now - lastAnnounceTime < 5000 && text === lastAnnounceText) return;
+    lastAnnounceTime = now;
+    lastAnnounceText = text;
+
+    if (priority === 'high') {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    } else {
+        speechQueue.push(text);
+        if (!isSpeaking) processQueue();
+    }
+}
+
+function processQueue() {
+    if (speechQueue.length === 0) { isSpeaking = false; return; }
+    isSpeaking = true;
+    const text = speechQueue.shift();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 1.0;
+    u.volume = 0.9;
+    u.onend = function() { setTimeout(processQueue, 800); };
+    window.speechSynthesis.speak(u);
+}
+
+function toggleDriveMode() {
+    driveMode = !driveMode;
+    const btn = $('#driveModeBtn');
+    btn.classList.toggle('active', driveMode);
+
+    if (driveMode) {
+        showVoiceToast('🚐', '驾驶模式已开启\n将语音播报天气和预警');
+        setTimeout(function() {
+            var msg = "当前有" + alertData.length + "条灾害预警。";
+            alertData.forEach(function(a) { msg += a.type + "，" + a.levelText + "，影响" + a.area + "。"; });
+            speak(msg, 'high');
+        }, 1500);
+    } else {
+        showVoiceToast('🔇', '驾驶模式已关闭');
+        window.speechSynthesis.cancel();
+        speechQueue = [];
+        isSpeaking = false;
+    }
+}
+
+function showVoiceToast(icon, text) {
+    var toast = $('#voiceToast');
+    toast.innerHTML = '<i>' + icon + '</i><span>' + text + '</span>';
+    toast.style.display = 'block';
+    setTimeout(function() { toast.style.display = 'none'; }, 2500);
+}
+
+// ===== 语音控制 =====
+function initVoiceControl() {
+    var btn = $('#voiceControlBtn');
+    if (!btn) return;
+
+    btn.addEventListener('click', function() {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+            showVoiceToast('⚠️', '请使用 Chrome 浏览器');
+            return;
+        }
+
+        var recognition = new SR();
+        recognition.lang = 'zh-CN';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        btn.classList.add('listening');
+        showVoiceToast('🎤', '正在聆听...');
+
+        recognition.start();
+
+        recognition.onresult = function(e) {
+            var cmd = e.results[0][0].transcript.trim();
+            btn.classList.remove('listening');
+            showVoiceToast('🎯', '识别到：' + cmd);
+            handleVoice(cmd);
+        };
+
+        recognition.onerror = function() {
+            btn.classList.remove('listening');
+            showVoiceToast('❌', '没听清，请再试一次');
+        };
+
+        recognition.onend = function() { btn.classList.remove('listening'); };
+    });
+}
+
+function handleVoice(cmd) {
+    if (cmd.match(/天气|weather|预报/)) {
+        switchTab(1);
+        setTimeout(function() { speak('已打开工具页，当前温度24度，晴转多云，适合出行', 'normal'); }, 300);
+    } else if (cmd.match(/社区|帖子|朋友圈|动态/)) {
+        switchTab(0);
+        setTimeout(function() { speak('已打开朋友圈', 'normal'); }, 300);
+    } else if (cmd.match(/营地|住宿|停车/)) {
+        switchTab(1);
+        setTimeout(function() { speak('已打开工具页，可在营地查找中搜索', 'normal'); }, 300);
+    } else if (cmd.match(/导航|路线/)) {
+        switchTab(1);
+        setTimeout(function() { speak('导航功能开发中，请使用高德地图', 'normal'); }, 300);
+    } else if (cmd.match(/首页|回家/)) {
+        switchTab(0);
+        setTimeout(function() { speak('已返回首页', 'normal'); }, 300);
+    } else if (cmd.match(/车友|朋友/)) {
+        switchTab(2);
+        setTimeout(function() { speak('已打开车友列表', 'normal'); }, 300);
+    } else if (cmd.match(/预警|警报|警告/)) {
+        switchTab(1);
+        setTimeout(function() {
+            if (alertData.length > 0) {
+                var msg = "当前有" + alertData.length + "条灾害预警。";
+                alertData.forEach(function(a) { msg += a.type + "。"; });
+                speak(msg, 'high');
+            } else { speak('当前无灾害预警', 'normal'); }
+        }, 300);
+    } else if (cmd.match(/我的|个人/)) {
+        switchTab(4);
+        setTimeout(function() { speak('已打开个人中心', 'normal'); }, 300);
+    } else {
+        showVoiceToast('🤔', '没听懂，试试说：\n天气 / 社区 / 营地\n车友 / 预警 / 我的');
+    }
+}
+
+// ===== 渲染帖子 Feed =====
+function renderPosts() {
+    var container = $('#feedList');
+    if (!container) return;
+    var html = '';
+    posts.forEach(function(post) {
+        var gc = post.images.length === 1 ? 'single' : (post.images.length === 2 ? 'double' : (post.images.length === 3 ? 'triple' : 'many'));
+        if (post.images.length === 0) gc = '';
+
+        var imgs = '';
+        if (post.images.length > 0) {
+            imgs = '<div class="post-images ' + gc + '">';
+            post.images.forEach(function(img) {
+                imgs += '<img src="' + img + '" alt="" loading="lazy" onerror="this.style.background=\'#f0f0f0\'">';
+            });
+            imgs += '</div>';
+        }
+
+        html += '<div class="post-card" onclick="openPostDetail(' + post.id + ')">' +
+            '<div class="post-header">' +
+                '<div class="post-avatar"><i class="fas fa-user"></i></div>' +
+                '<div class="post-meta">' +
+                    '<div class="post-nickname">' + post.nickname + '</div>' +
+                    '<div class="post-time">' + post.time + '</div>' +
+                    '<div class="post-location"><i class="fas fa-map-marker-alt"></i>' + post.location + '</div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="post-text">' + post.content.replace(/\n/g, '<br>') + '</div>' +
+            imgs +
+            '<div class="post-actions">' +
+                '<div class="post-action ' + (post.liked ? 'liked' : '') + '" onclick="event.stopPropagation();toggleLike(' + post.id + ')">' +
+                    '<i class="' + (post.liked ? 'fas' : 'far') + ' fa-heart"></i><span>' + post.likes + '</span></div>' +
+                '<div class="post-action" onclick="event.stopPropagation();showVoiceToast(\'💬\',\'评论开发中\')">' +
+                    '<i class="far fa-comment"></i><span>' + post.comments + '</span></div>' +
+                '<div class="post-action" onclick="event.stopPropagation();showVoiceToast(\'↗️\',\'分享开发中\')">' +
+                    '<i class="far fa-share-square"></i><span>分享</span></div>' +
+            '</div></div>';
+    });
+    container.innerHTML = html;
+}
+
+function toggleLike(id) {
+    var p = posts.find(function(x) { return x.id === id; });
+    if (p) { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; renderPosts(); }
+}
+
+function openPostDetail(id) {
+    var post = posts.find(function(x) { return x.id === id; });
+    if (!post) return;
+
+    var imgs = '';
+    if (post.images.length > 0) {
+        var gc = post.images.length === 1 ? 'single' : (post.images.length === 2 ? 'double' : (post.images.length === 3 ? 'triple' : 'many'));
+        imgs = '<div class="post-detail-images ' + gc + '">';
+        post.images.forEach(function(img) { imgs += '<img src="' + img + '" alt="" onerror="this.style.background=\'#f0f0f0\'">'; });
+        imgs += '</div>';
+    }
+
+    $('#postDetailBody').innerHTML =
+        '<div class="post-detail-header">' +
+            '<div class="post-detail-avatar"><i class="fas fa-user"></i></div>' +
+            '<div class="post-meta">' +
+                '<div class="post-nickname">' + post.nickname + '</div>' +
+                '<div class="post-time">' + post.time + ' · ' + post.location + '</div>' +
+            '</div>' +
+        '</div>' +
+        '<div class="post-text" style="font-size:15px;line-height:1.8;">' + post.content.replace(/\n/g, '<br>') + '</div>' +
+        imgs +
+        '<div class="post-detail-actions">' +
+            '<div class="post-action ' + (post.liked ? 'liked' : '') + '" onclick="toggleLike(' + post.id + ');openPostDetail(' + post.id + ')">' +
+                '<i class="' + (post.liked ? 'fas' : 'far') + ' fa-heart"></i><span>' + post.likes + ' 赞</span></div>' +
+            '<div class="post-action"><i class="far fa-comment"></i><span>' + post.comments + ' 评论</span></div>' +
+            '<div class="post-action"><i class="far fa-share-square"></i><span>分享</span></div>' +
+        '</div>';
+
+    $('#postDetailModal').style.display = 'flex';
+}
+
+function closePostDetail() { $('#postDetailModal').style.display = 'none'; }
+
+// ===== 渲染营地 =====
+function renderCamps() {
+    var container = $('#toolsCampList');
+    if (!container) return;
+    var html = '';
+    camps.slice(0, 3).forEach(function(camp) {
+        html += '<div class="camp-card" onclick="openCampDetail(' + camp.id + ')">' +
+            '<div class="camp-card-top">' +
+                '<i class="fas fa-image" style="opacity:0.2"></i>' +
+                '<div class="camp-tags">' + camp.facilities.slice(0,3).map(function(f){return '<span class="camp-tag">'+f+'</span>';}).join('') + '</div>' +
+                '<div class="camp-rating"><i class="fas fa-star"></i> ' + camp.rating + '</div>' +
+            '</div>' +
+            '<div class="camp-card-info">' +
+                '<div class="camp-card-name">' + camp.name + '</div>' +
+                '<div class="camp-card-loc"><i class="fas fa-map-marker-alt"></i>' + camp.location + ' · 距您' + camp.distance + 'km</div>' +
+                '<div class="camp-card-bottom">' +
+                    '<div class="camp-card-price">¥' + camp.price + '<span>/晚</span></div>' +
+                    '<div class="camp-card-status ' + (camp.available ? 'status-available' : 'status-full') + '">' + (camp.available ? '可预订' : '已满房') + '</div>' +
+                '</div>' +
+            '</div></div>';
+    });
+    container.innerHTML = html;
+}
+
+function openCampDetail(id) {
+    var camp = camps.find(function(c) { return c.id === id; });
+    if (!camp) return;
+
+    $('#campDetailBody').innerHTML =
+        '<div class="camp-detail-img"><i class="fas fa-image" style="opacity:0.2"></i></div>' +
+        '<div class="camp-detail-name">' + camp.name + '</div>' +
+        '<div class="camp-detail-loc"><i class="fas fa-map-marker-alt"></i>' + camp.location + ' · 距您' + camp.distance + 'km</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;margin-bottom:12px;">' +
+            '<span style="color:#D4896A;font-weight:700;font-size:18px;"><i class="fas fa-star"></i> ' + camp.rating + '</span>' +
+            '<span style="font-size:13px;color:#B8A99A;">用户评分</span>' +
+        '</div>' +
+        '<div class="camp-detail-section">' +
+            '<div class="camp-detail-section-title">营地介绍</div>' +
+            '<p style="font-size:14px;color:#7A6B5E;line-height:1.8;">' + camp.description + '</p>' +
+        '</div>' +
+        '<div class="camp-detail-section">' +
+            '<div class="camp-detail-section-title">设施服务</div>' +
+            '<div class="camp-facility-tags">' + camp.facilities.map(function(f){return '<span class="camp-facility-tag"><i class="fas fa-check"></i> ' + f + '</span>';}).join('') + '</div>' +
+        '</div>' +
+        '<div class="camp-detail-price">¥' + camp.price + '<span>/晚</span></div>' +
+        '<button class="camp-book-btn" ' + (camp.available ? '' : 'disabled style="background:#ccc;cursor:not-allowed;"') + ' onclick="showVoiceToast(\'📞\',\'预订功能开发中\')">' + (camp.available ? '立即预订' : '暂不可预订') + '</button>';
+
+    $('#campDetailModal').style.display = 'flex';
+}
+
+function closeCampDetail() { $('#campDetailModal').style.display = 'none'; }
+
+// ===== 渲染车友 =====
+function renderFriends() {
+    var container = $('#friendsList');
+    if (!container) return;
+    var html = '';
+    friends.forEach(function(f) {
+        html += '<div class="friend-item" onclick="showVoiceToast(\'💬\',\'与' + f.name + '聊天开发中\')">' +
+            '<div class="friend-avatar"><i class="fas fa-user"></i></div>' +
+            '<div class="friend-info">' +
+                '<div class="friend-name">' + f.name + '</div>' +
+                '<div class="friend-desc">' + f.desc + '</div>' +
+            '</div>' +
+            '<div class="friend-status ' + (f.online ? '' : 'offline') + '"></div>' +
+            '<div class="friend-action">' + (f.online ? '在线' : '离线') + '</div>' +
+        '</div>';
+    });
+    container.innerHTML = html;
+}
+
+// ===== 渲染社区 =====
+function renderCommunity() {
+    var container = $('#communityFeed');
+    if (!container) return;
+    // 复用帖子数据但换个顺序
+    var shuffled = posts.slice().reverse();
+    var html = '';
+    shuffled.forEach(function(post) {
+        var gc = post.images.length === 1 ? 'single' : (post.images.length === 2 ? 'double' : (post.images.length === 3 ? 'triple' : 'many'));
+        if (post.images.length === 0) gc = '';
+        var imgs = '';
+        if (post.images.length > 0) {
+            imgs = '<div class="post-images ' + gc + '">';
+            post.images.forEach(function(img) { imgs += '<img src="' + img + '" alt="" loading="lazy" onerror="this.style.background=\'#f0f0f0\'">'; });
+            imgs += '</div>';
+        }
+        html += '<div class="post-card" onclick="openPostDetail(' + post.id + ')">' +
+            '<div class="post-header">' +
+                '<div class="post-avatar"><i class="fas fa-user"></i></div>' +
+                '<div class="post-meta">' +
+                    '<div class="post-nickname">' + post.nickname + '</div>' +
+                    '<div class="post-time">' + post.time + '</div>' +
+                    '<div class="post-location"><i class="fas fa-map-marker-alt"></i>' + post.location + '</div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="post-text">' + post.content.replace(/\n/g, '<br>') + '</div>' +
+            imgs +
+            '<div class="post-actions">' +
+                '<div class="post-action ' + (post.liked ? 'liked' : '') + '" onclick="event.stopPropagation();toggleLike(' + post.id + ')">' +
+                    '<i class="' + (post.liked ? 'fas' : 'far') + ' fa-heart"></i><span>' + post.likes + '</span></div>' +
+                '<div class="post-action"><i class="far fa-comment"></i><span>' + post.comments + '</span></div>' +
+                '<div class="post-action"><i class="far fa-share-square"></i><span>分享</span></div>' +
+            '</div></div>';
+    });
+    container.innerHTML = html;
+}
+
+// ===== 小贴士 =====
+function setRandomTip() {
+    var tip = tips[Math.floor(Math.random() * tips.length)];
+    var el = document.querySelector('.tip-content');
+    if (el) el.textContent = tip;
+}
+
+// ===== 渲染两列瀑布流 Feed（首页） =====
+function renderMasonryFeed() {
+    var container = $('#masonryFeed');
+    if (!container) return;
+    var html = '';
+    posts.forEach(function(post) {
+        var firstImg = post.images.length > 0 ? post.images[0] : null;
+        var imgHeight = firstImg ? (Math.floor(Math.random() * 120) + 160) : 0; // 模拟瀑布流高度差
+
+        html += '<div class="masonry-card" onclick="openPostDetail(' + post.id + ')">' +
+            (firstImg
+                ? '<div class="masonry-card-img" style="height:' + imgHeight + 'px">' +
+                    '<img src="' + firstImg + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' +
+                  '</div>'
+                : '<div class="masonry-card-img" style="height:120px"><i class="fas fa-image" style="opacity:0.3"></i></div>') +
+            '<div class="masonry-card-body">' +
+                '<div class="masonry-card-user">' +
+                    '<div class="masonry-card-avatar"><i class="fas fa-user"></i></div>' +
+                    '<span class="masonry-card-name">' + post.nickname + '</span>' +
+                '</div>' +
+                '<div class="masonry-card-text">' + post.content.replace(/\n/g, ' ') + '</div>' +
+                '<div class="masonry-card-loc"><i class="fas fa-map-marker-alt"></i>' + post.location + '</div>' +
+                '<div class="masonry-card-actions">' +
+                    '<div class="masonry-card-action ' + (post.liked ? 'liked' : '') + '" onclick="event.stopPropagation();toggleLike(' + post.id + ')">' +
+                        '<i class="' + (post.liked ? 'fas' : 'far') + ' fa-heart"></i> ' + post.likes + '</div>' +
+                    '<div class="masonry-card-action">' +
+                        '<i class="far fa-comment"></i> ' + post.comments + '</div>' +
+                '</div>' +
+            '</div></div>';
+    });
+    container.innerHTML = html;
+}
+
+// ===== 初始化 =====
+function init() {
+    renderMasonryFeed();
+    renderCamps();
+    renderFriends();
+    renderCommunity();
+    setRandomTip();
+    initVoiceControl();
+
+    // 驾驶模式按钮
+    $('#driveModeBtn').addEventListener('click', toggleDriveMode);
+
+    // 社区Tabs
+    $$('.comm-tab').forEach(function(tab) {
+        tab.addEventListener('click', function() {
+            $$('.comm-tab').forEach(function(t) { t.classList.remove('active'); });
+            this.classList.add('active');
+            renderCommunity();
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+document.body.addEventListener('touchmove', function(e) {
+    if (e.target.closest('.modal-content')) return;
+}, { passive: true });
