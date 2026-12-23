@@ -525,14 +525,20 @@ function renderFriends() {
     if (!container) return;
     var html = '';
     friends.forEach(function(f) {
-        html += '<div class="friend-item" onclick="showVoiceToast(\'💬\',\'与' + f.name + '聊天开发中\')">' +
+        html += '<div class="friend-item" onclick="openChat(' + f.id + ')">' +
             '<div class="friend-avatar"><i class="fas fa-user"></i></div>' +
             '<div class="friend-info">' +
                 '<div class="friend-name">' + f.name + '</div>' +
-                '<div class="friend-desc">' + f.desc + '</div>' +
+                '<div class="friend-msg-preview">' +
+                    '<div class="friend-msg-text' + (f.unread > 0 ? ' unread' : '') + '">' +
+                        (f.unread > 0 ? '<i class="fas fa-circle" style="font-size:6px;color:#D4896A;margin-right:4px;vertical-align:middle"></i>' : '') +
+                        f.lastMsg +
+                    '</div>' +
+                    '<div class="friend-msg-time">' + f.lastTime + '</div>' +
+                '</div>' +
             '</div>' +
+            (f.unread > 0 ? '<div class="friend-unread-badge">' + f.unread + '</div>' : '') +
             '<div class="friend-status ' + (f.online ? '' : 'offline') + '"></div>' +
-            '<div class="friend-action">' + (f.online ? '在线' : '离线') + '</div>' +
         '</div>';
     });
     container.innerHTML = html;
