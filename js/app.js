@@ -62,17 +62,39 @@ const camps = [
 ];
 
 const friends = [
-    { id: 1, name: "房车老张", desc: "依维柯C型 · 京A·RV666", online: true },
-    { id: 2, name: "旅行家小李", desc: "全顺B型 · 粤B·RV88", online: true },
-    { id: 3, name: "RV生活家", desc: "梦旅房车 · 川A·RV007", online: false },
-    { id: 4, name: "山野露营家", desc: "大通C型 · 浙A·RV520", online: true },
-    { id: 5, name: "在路上的人", desc: "依维柯C型 · 陕A·RV318", online: false },
-    { id: 6, name: "北极星号船长", desc: "五十铃D-MAX · 新A·RV168", online: false },
-    { id: 7, name: "阳光房车族", desc: "全顺B型 · 藏A·RV886", online: true },
-    { id: 8, name: "小露同学", desc: "大通C型 · 云A·RV2024", online: false },
-    { id: 9, name: "沙漠之鹰", desc: "曼恩房车 · 新B·RV007", online: true },
-    { id: 10, name: "海岸线", desc: "依维柯C型 · 琼A·RV369", online: false }
+    { id: 1, name: "房车老张", desc: "依维柯C型 · 京A·RV666", online: true, lastMsg: "明天青海湖见！", lastTime: "10:32", unread: 2 },
+    { id: 2, name: "旅行家小李", desc: "全顺B型 · 粤B·RV88", online: true, lastMsg: "三亚的营地我已经订好了", lastTime: "昨天", unread: 0 },
+    { id: 3, name: "RV生活家", desc: "梦旅房车 · 川A·RV007", online: false, lastMsg: "独库公路的照片我发你", lastTime: "周一", unread: 1 },
+    { id: 4, name: "山野露营家", desc: "大通C型 · 浙A·RV520", online: true, lastMsg: "好的，周六西溪见", lastTime: "12/22", unread: 0 },
+    { id: 5, name: "在路上的人", desc: "依维柯C型 · 陕A·RV318", online: false, lastMsg: "西安周边我熟，带你去", lastTime: "12/20", unread: 0 },
+    { id: 6, name: "北极星号船长", desc: "五十铃D-MAX · 新A·RV168", online: false, lastMsg: "独库公路全程561公里！", lastTime: "12/18", unread: 0 },
+    { id: 7, name: "阳光房车族", desc: "全顺B型 · 藏A·RV886", online: true, lastMsg: "拉萨河畔的日出绝了", lastTime: "12/15", unread: 0 },
+    { id: 8, name: "小露同学", desc: "大通C型 · 云A·RV2024", online: false, lastMsg: "昆明冬天舒服得很", lastTime: "12/10", unread: 0 },
+    { id: 9, name: "沙漠之鹰", desc: "曼恩房车 · 新B·RV007", online: true, lastMsg: "新疆的羊肉串绝了", lastTime: "12/08", unread: 0 },
+    { id: 10, name: "海岸线", desc: "依维柯C型 · 琼A·RV369", online: false, lastMsg: "海南环岛开始了", lastTime: "12/01", unread: 0 }
 ];
+
+// 聊天记录（模拟）
+const chatHistory = {
+    1: [
+        { from: 'them', text: '明天去青海湖吗？', time: '10:20' },
+        { from: 'them', text: '我早上6点出发', time: '10:21' },
+        { from: 'me', text: '好！我也一起去', time: '10:28' },
+        { from: 'them', text: '明天青海湖见！', time: '10:32' }
+    ],
+    2: [
+        { from: 'them', text: '三亚湾营地不错吧？', time: '昨天' },
+        { from: 'me', text: '设施很全，孩子玩疯了', time: '昨天' },
+        { from: 'them', text: '三亚的营地我已经订好了', time: '昨天' }
+    ],
+    3: [
+        { from: 'them', text: '独库公路的照片我发你', time: '周一' }
+    ],
+    4: [
+        { from: 'me', text: '周六西溪营地见？', time: '12/22' },
+        { from: 'them', text: '好的，周六西溪见', time: '12/22' }
+    ]
+};
 
 const forecastData = [
     { day: "今天", icon: "fas fa-sun", text: "晴", high: 26, low: 14 },
@@ -411,6 +433,91 @@ function openCampDetail(id) {
 }
 
 function closeCampDetail() { $('#campDetailModal').style.display = 'none'; }
+
+// ===== 聊天功能 =====
+var currentChatId = null;
+
+function openChat(id) {
+    currentChatId = id;
+    var f = friends.find(function(x){return x.id===id;});
+    if (!f) return;
+    // 清除未读
+    f.unread = 0;
+    renderFriends();
+    // 设置标题
+    $('#chatTitle').textContent = f.name;
+    // 渲染聊天记录
+    renderChatMessages(id);
+    // 显示弹窗
+    $('#chatModal').style.display = 'flex';
+    // 聚焦输入框
+    setTimeout(function(){ $('#chatInput').focus(); }, 300);
+}
+
+function closeChat() {
+    $('#chatModal').style.display = 'none';
+    currentChatId = null;
+}
+
+function renderChatMessages(id) {
+    var body = $('#chatBody');
+    if (!body) return;
+    var history = chatHistory[id] || [];
+    var f = friends.find(function(x){return x.id===id;});
+    if (!f) return;
+    var html = '<div class="chat-msg-time">' + f.name + '</div>';
+    history.forEach(function(m){
+        html += '<div class="chat-msg ' + (m.from==='me'?'sent':'received') + '">' +
+            m.text +
+            '</div>';
+    });
+    body.innerHTML = html;
+    body.scrollTop = body.scrollHeight;
+}
+
+function sendChat() {
+    var input = $('#chatInput');
+    if (!input) return;
+    var text = input.value.trim();
+    if (!text) return;
+    if (!currentChatId) return;
+    // 初始化聊天记录
+    if (!chatHistory[currentChatId]) chatHistory[currentChatId] = [];
+    // 加自己的消息
+    var now = new Date();
+    var timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    chatHistory[currentChatId].push({ from: 'me', text: text, time: timeStr });
+    // 更新好友的最后消息
+    var f = friends.find(function(x){return x.id===currentChatId;});
+    if (f) {
+        f.lastMsg = text;
+        f.lastTime = timeStr;
+    }
+    // 清空输入
+    input.value = '';
+    // 重新渲染
+    renderChatMessages(currentChatId);
+    renderFriends();
+    // 模拟回复（1-2秒后）
+    var replies = [
+        "好的，收到！", "没问题！", "明天见！", "路上小心！", "营地见！",
+        "哈哈有意思", "我也这么想", "行，出发！", "注意安全！", "👍"
+    ];
+    setTimeout(function(){
+        if (!currentChatId) return;
+        var reply = replies[Math.floor(Math.random()*replies.length)];
+        var t = new Date();
+        var rt = t.getHours().toString().padStart(2,'0') + ':' + t.getMinutes().toString().padStart(2,'0');
+        chatHistory[currentChatId].push({ from: 'them', text: reply, time: rt });
+        var ff = friends.find(function(x){return x.id===currentChatId;});
+        if (ff) {
+            ff.lastMsg = reply;
+            ff.lastTime = rt;
+        }
+        renderChatMessages(currentChatId);
+        renderFriends();
+    }, 1000 + Math.random()*1000);
+}
 
 // ===== 渲染车友 =====
 function renderFriends() {
