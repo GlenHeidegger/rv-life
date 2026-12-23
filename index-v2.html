@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RV 生活家</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- 顶部通栏 -->
+    <header class="top-bar">
+        <div class="top-bar-left"><i class="fas fa-bars" onclick="showVoiceToast('☰','菜单开发中')"></i></div>
+        <div class="top-bar-title" id="topBarTitle">工具</div>
+        <div class="top-bar-right"><i class="fas fa-search" onclick="showVoiceToast('🔍','搜索开发中')"></i></div>
+    </header>
+
+    <!-- ===== 第1页：工具 ===== -->
+    <div class="page active" id="page-tools">
+        <div class="page-content">
+            <div class="tools-header">
+                <h2>出行工具</h2>
+                <p style="color:#8B7355;font-size:13px;margin-top:4px;">RV导航 · 天气预报 · 营地查找</p>
+            </div>
+            <div class="tools-grid">
+                <div class="tool-card" onclick="switchTab(3)">
+                    <div class="tool-icon"><i class="fas fa-map-marked-alt"></i></div>
+                    <div class="tool-name">RV导航</div>
+                    <div class="tool-desc">限高/限宽/营地标注</div>
+                </div>
+                <div class="tool-card" onclick="switchTab(3)">
+                    <div class="tool-icon"><i class="fas fa-cloud-sun-rain"></i></div>
+                    <div class="tool-name">天气预报</div>
+                    <div class="tool-desc">沿途天气·灾害预警</div>
+                </div>
+                <div class="tool-card" onclick="switchTab(2)">
+                    <div class="tool-icon"><i class="fas fa-campground"></i></div>
+                    <div class="tool-name">营地查找</div>
+                    <div class="tool-desc">周边营地·设施筛选</div>
+                </div>
+                <div class="tool-card" onclick="showVoiceToast('🚐','车位共享开发中')">
+                    <div class="tool-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="tool-name">车位共享</div>
+                    <div class="tool-desc">停·租·换</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title"><i class="fas fa-temperature-low"></i> 今日天气</span>
+                    <span class="section-more" onclick="switchTab(3)">详情 <i class="fas fa-chevron-right"></i></span>
+                </div>
+                <div class="weather-tools-card">
+                    <div class="wtc-main">
+                        <span class="wtc-city">杭州市</span>
+                        <span class="wtc-temp">24°</span>
+                        <span class="wtc-desc">晴转多云 · 体感22°</span>
+                    </div>
+                    <div class="wtc-detail-row">
+                        <span><i class="fas fa-tint"></i> 湿度45%</span>
+                        <span><i class="fas fa-wind"></i> 东北风2级</span>
+                        <span><i class="fas fa-lungs"></i> 空气质量优</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="alert-banner alert-yellow">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div class="alert-text">
+                        <div class="alert-title">大风黄色预警</div>
+                        <div class="alert-desc">新疆北部、甘肃西部阵风可达8-9级，房车出行请注意安全</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="tip-card">
+                    <div class="tip-header">
+                        <i class="fas fa-lightbulb tip-icon"></i>
+                        <span class="tip-title">每日贴士</span>
+                    </div>
+                    <p class="tip-content" id="tipContent">长途行驶前请检查轮胎气压（包括备胎）、刹车系统和水电连接。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 第2页：首页（两列瀑布流 Feed） ===== -->
+    <div class="page" id="page-home">
+        <div class="page-content">
+            <!-- 车友状态栏 -->
+            <div class="stories-bar">
+                <div class="story-item active">
+                    <div class="story-ring"><i class="fas fa-user"></i></div>
+                    <span>我的</span>
+                </div>
+                <div class="story-item">
+                    <div class="story-ring" style="background:linear-gradient(135deg,#FF9A76,#FF6B6B)"><i class="fas fa-caravan"></i></div>
+                    <span>西北线</span>
+                </div>
+                <div class="story-item">
+                    <div class="story-ring" style="background:linear-gradient(135deg,#4ECDC4,#44A08D)"><i class="fas fa-map"></i></div>
+                    <span>川藏南</span>
+                </div>
+                <div class="story-item">
+                    <div class="story-ring" style="background:linear-gradient(135deg,#A18CD1,#FBC2EB)"><i class="fas fa-umbrella-beach"></i></div>
+                    <span>海南岛</span>
+                </div>
+                <div class="story-item">
+                    <div class="story-ring" style="background:linear-gradient(135deg,#FAD961,#F76B1C)"><i class="fas fa-snowflake"></i></div>
+                    <span>东北线</span>
+                </div>
+                <div class="story-item">
+                    <div class="story-ring" style="background:linear-gradient(135deg,#96E6A1,#D4FC79)"><i class="fas fa-plus"></i></div>
+                </div>
+            </div>
+
+            <!-- 两列瀑布流 -->
+            <div class="masonry-feed" id="masonryFeed"></div>
+        </div>
+    </div>
+
+    <!-- ===== 第3页：车友 ===== -->
+    <div class="page" id="page-friends">
+        <div class="page-content">
+            <div class="friends-header">
+                <h2>车友</h2>
+                <div class="friends-search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="搜索车友、路线、营地...">
+                </div>
+            </div>
+            <div class="friends-list" id="friendsList"></div>
+        </div>
+    </div>
+
+    <!-- ===== 第4页：社区 ===== -->
+    <div class="page" id="page-community">
+        <div class="page-content">
+            <div class="community-header">
+                <h2>社区</h2>
+                <div class="comm-tabs">
+                    <div class="comm-tab active">推荐</div>
+                    <div class="comm-tab">关注</div>
+                    <div class="comm-tab">热门</div>
+                </div>
+            </div>
+            <div class="feed-list" id="communityFeed"></div>
+            <div class="fab" onclick="showVoiceToast('✏️','发帖功能开发中')"><i class="fas fa-plus"></i></div>
+        </div>
+    </div>
+
+    <!-- ===== 第5页：我的 ===== -->
+    <div class="page" id="page-profile">
+        <div class="page-content">
+            <div class="profile-header">
+                <div class="profile-avatar"><i class="fas fa-user"></i></div>
+                <div class="profile-info">
+                    <div class="profile-name">房车老张</div>
+                    <div class="profile-bio">已行驶 128,600 公里 · 32省</div>
+                </div>
+                <div class="profile-edit-btn"><i class="fas fa-edit"></i></div>
+            </div>
+            <div class="profile-rv-card">
+                <div class="prc-title"><i class="fas fa-caravan"></i> 我的房车</div>
+                <div class="prc-info">
+                    <div class="prc-item"><span class="prc-label">车型</span><span class="prc-value">依维柯C型房车</span></div>
+                    <div class="prc-item"><span class="prc-label">车牌</span><span class="prc-value">京A·RV666</span></div>
+                    <div class="prc-item"><span class="prc-label">限高</span><span class="prc-value">3.2米</span></div>
+                </div>
+            </div>
+            <div class="profile-stats">
+                <div class="stat-item"><div class="stat-num">128</div><div class="stat-label">动态</div></div>
+                <div class="stat-item"><div class="stat-num">1.2k</div><div class="stat-label">关注者</div></div>
+                <div class="stat-item"><div class="stat-num">356</div><div class="stat-label">关注中</div></div>
+                <div class="stat-item"><div class="stat-num">42</div><div class="stat-label">去过营地</div></div>
+            </div>
+            <div class="menu-list">
+                <div class="menu-item" onclick="showVoiceToast('❤️','我的收藏')"><span><i class="fas fa-heart" style="color:#D4896A"></i> 我的收藏</span><i class="fas fa-chevron-right"></i></div>
+                <div class="menu-item" onclick="showVoiceToast('📍','我的足迹')"><span><i class="fas fa-route" style="color:#D4896A"></i> 我的足迹</span><i class="fas fa-chevron-right"></i></div>
+                <div class="menu-item" onclick="showVoiceToast('📋','我的订单')"><span><i class="fas fa-receipt" style="color:#D4896A"></i> 我的订单</span><i class="fas fa-chevron-right"></i></div>
+            </div>
+            <div class="menu-list">
+                <div class="menu-item" onclick="showVoiceToast('⚙️','设置')"><span><i class="fas fa-cog" style="color:#999"></i> 设置</span><i class="fas fa-chevron-right"></i></div>
+                <div class="menu-item" onclick="showVoiceToast('ℹ️','关于我们')"><span><i class="fas fa-info-circle" style="color:#999"></i> 关于我们</span><i class="fas fa-chevron-right"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div id="postDetailModal" class="modal" style="display:none">
+        <div class="modal-overlay" onclick="closePostDetail()"></div>
+        <div class="modal-content"><div class="modal-header"><span>帖子详情</span><i class="fas fa-times" onclick="closePostDetail()"></i></div>
+        <div class="post-detail-body" id="postDetailBody"></div></div>
+    </div>
+
+    <div id="campDetailModal" class="modal" style="display:none">
+        <div class="modal-overlay" onclick="closeCampDetail()"></div>
+        <div class="modal-content"><div class="modal-header"><span>营地详情</span><i class="fas fa-times" onclick="closeCampDetail()"></i></div>
+        <div class="camp-detail-body" id="campDetailBody"></div></div>
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <div class="nav-item active" data-tab="0" onclick="switchTab(0)">
+            <i class="fas fa-compass"></i><span>工具</span>
+        </div>
+        <div class="nav-item" data-tab="1" onclick="switchTab(1)">
+            <i class="fas fa-home"></i><span>首页</span>
+        </div>
+        <div class="nav-item" data-tab="2" onclick="switchTab(2)">
+            <i class="fas fa-users"></i><span>车友</span>
+        </div>
+        <div class="nav-item" data-tab="3" onclick="switchTab(3)">
+            <i class="fas fa-comments"></i><span>社区</span>
+        </div>
+        <div class="nav-item" data-tab="4" onclick="switchTab(4)">
+            <i class="fas fa-user"></i><span>我的</span>
+        </div>
+    </nav>
+
+    <!-- 语音控制 -->
+    <button class="voice-fab" id="voiceControlBtn" title="语音控制"><i class="fas fa-microphone"></i></button>
+    <button class="drive-mode-btn" id="driveModeBtn" title="驾驶播报模式"><i class="fas fa-volume-up"></i></button>
+    <div class="voice-toast" id="voiceToast"><i></i><span></span></div>
+
+    <script src="js/app.js"></script>
+</div>
+</body>
+</html>

@@ -131,7 +131,7 @@ function $(s) { return document.querySelector(s); }
 function $$(s) { return document.querySelectorAll(s); }
 
 // ===== Tab 切换 =====
-const tabTitles = ["朋友圈", "工具", "车友", "社区", "我的"];
+const tabTitles = ["工具", "首页", "车友", "社区", "我的"];
 
 function switchTab(index) {
     $$('.nav-item').forEach(function(item, i) {
@@ -246,25 +246,25 @@ function initVoiceControl() {
 
 function handleVoice(cmd) {
     if (cmd.match(/天气|weather|预报/)) {
-        switchTab(1);
+        switchTab(0);
         setTimeout(function() { speak('已打开工具页，当前温度24度，晴转多云，适合出行', 'normal'); }, 300);
     } else if (cmd.match(/社区|帖子|朋友圈|动态/)) {
-        switchTab(0);
+        switchTab(1);
         setTimeout(function() { speak('已打开朋友圈', 'normal'); }, 300);
     } else if (cmd.match(/营地|住宿|停车/)) {
-        switchTab(1);
+        switchTab(0);
         setTimeout(function() { speak('已打开工具页，可在营地查找中搜索', 'normal'); }, 300);
     } else if (cmd.match(/导航|路线/)) {
-        switchTab(1);
+        switchTab(0);
         setTimeout(function() { speak('导航功能开发中，请使用高德地图', 'normal'); }, 300);
     } else if (cmd.match(/首页|回家/)) {
-        switchTab(0);
+        switchTab(1);
         setTimeout(function() { speak('已返回首页', 'normal'); }, 300);
     } else if (cmd.match(/车友|朋友/)) {
         switchTab(2);
         setTimeout(function() { speak('已打开车友列表', 'normal'); }, 300);
     } else if (cmd.match(/预警|警报|警告/)) {
-        switchTab(1);
+        switchTab(0);
         setTimeout(function() {
             if (alertData.length > 0) {
                 var msg = "当前有" + alertData.length + "条灾害预警。";
