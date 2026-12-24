@@ -860,8 +860,8 @@ body {
 /* ===== 语音控制 ===== */
 .voice-fab {
     position: fixed;
-    bottom: 100px;
-    left: 20px;
+    bottom: 90px;
+    left: 16px;
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -888,8 +888,8 @@ body {
 
 .drive-mode-btn {
     position: fixed;
-    bottom: 100px;
-    left: 72px;
+    bottom: 90px;
+    left: 68px;
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -1797,3 +1797,9 @@ body {
 .friend-item { position: relative; }
 
 ::-webkit-scrollbar { width: 0; height: 0; }
+
+/* 修复 Leaflet 瓦片被隐藏的问题 */
+.leaflet-tile-pane,
+.leaflet-tile-pane img {
+    visibility: visible !important;
+}
