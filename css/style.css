@@ -28,6 +28,7 @@ body {
     min-height: 100vh;
     background: #F5F0EB;
     position: relative;
+    padding-bottom: 70px;
     overflow: hidden;
 }
 
@@ -36,8 +37,6 @@ body {
     display: none;
     opacity: 0;
     transition: opacity 0.25s ease;
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
 }
 
 .page.active {
@@ -49,8 +48,6 @@ body {
     padding: 0 16px 16px;
     position: relative;
     z-index: 1;
-    height: 100%;
-    box-sizing: border-box;
 }
 
 /* ===== 顶部通栏 ===== */
@@ -868,6 +865,7 @@ body {
     position: fixed;
     bottom: 90px;
     left: 16px;
+    z-index: 1200;
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -895,7 +893,8 @@ body {
 .drive-mode-btn {
     position: fixed;
     bottom: 90px;
-    left: 68px;
+    right: 80px;
+    z-index: 1200;
     width: 40px;
     height: 40px;
     border-radius: 50%;
