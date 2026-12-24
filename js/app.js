@@ -153,7 +153,7 @@ function $(s) { return document.querySelector(s); }
 function $$(s) { return document.querySelectorAll(s); }
 
 // ===== Tab 切换 =====
-const tabTitles = ["工具", "首页", "车友", "社区", "我的"];
+const tabTitles = ["地图", "首页", "车友", "社区", "我的"];
 
 function switchTab(index) {
     $$('.nav-item').forEach(function(item, i) {
@@ -164,6 +164,11 @@ function switchTab(index) {
     });
     $('#topBarTitle').textContent = tabTitles[index];
     window.scrollTo(0, 0);
+
+    // 地图页延迟初始化（等 DOM 可见后再渲染）
+    if (index === 0) {
+        setTimeout(initMap, 100);
+    }
 }
 
 // ===== 语音播报 =====
@@ -621,6 +626,304 @@ function renderMasonryFeed() {
     container.innerHTML = html;
 }
 
+// ===== 补给地图数据 =====
+// 分类：play=游玩吃喝 | supply=驻车补给 | social=车友社交 | repair=维修救援医疗
+const catLabelMap = {
+    play: "游玩·吃喝",
+    supply: "驻车补给",
+    repair: "维修·救援"
+};
+const stations = [
+    // —— 游玩·吃喝 ——
+    { id: 1, name: "青海湖二郎剑景区", cat: "play", type: ["scenic"], lat: 36.6397, lng: 100.5963, note: "早上6点去不要门票，人少景美，湖边可以直接接水。", reporter: "房车老张", time: "3天前", likes: 24 },
+    { id: 2, name: "独库公路乔尔玛段", cat: "play", type: ["route", "scenic"], lat: 43.3017, lng: 84.7245, note: "6月到10月开放。沿途每隔50公里有临时补给点，带足水和食物。", reporter: "北极星号船长", time: "1周前", likes: 56 },
+    { id: 3, name: "三亚湾海鲜大排档", cat: "play", type: ["food"], lat: 18.2536, lng: 109.5082, note: "本地人常去的那家，晚上7点后人最多，海鲜新鲜不宰客。", reporter: "旅行家小李", time: "2天前", likes: 38 },
+    // —— 驻车补给 ——
+    { id: 4, name: "拉萨河畔营地", cat: "supply", type: ["water", "power", "dump"], lat: 29.6483, lng: 91.1019, note: "营地水电桩齐全，排污免费。海拔3650米，注意高反。", reporter: "阳光房车族", time: "5天前", likes: 42 },
+    { id: 5, name: "西安曲江服务区", cat: "supply", type: ["water", "fuel"], lat: 34.2153, lng: 108.9941, note: "大型服务区，加水方便。加油站就在旁边。", reporter: "在路上的人", time: "1周前", likes: 18 },
+    { id: 6, name: "杭州西溪湿地停车场", cat: "supply", type: ["power"], lat: 30.2672, lng: 120.0824, note: "湿地内停车场有充电桩，环境很好，适合过夜。", reporter: "山野露营家", time: "4天前", likes: 15 },
+    { id: 7, name: "敦煌服务区", cat: "supply", type: ["water", "fuel", "power"], lat: 40.0461, lng: 94.6614, note: "沙漠公路上的补给站，夏天非常热，记得早出发。", reporter: "RV生活家", time: "2周前", likes: 31 },
+    // —— 车友社交 ——
+    { id: 8, name: "房车车友聚会·莫干山", cat: "social", type: ["meetup"], lat: 30.8789, lng: 119.8597, note: "每月最后一个周末车友聚会，自带食材烧烤，免费参加！", reporter: "山野露营家", time: "1周前", likes: 67 },
+    // —— 维修·救援·医疗 ——
+    { id: 9, name: "西宁房车维修站", cat: "repair", type: ["repair"], lat: 36.6171, lng: 101.7782, note: "专门修房车，零件齐全。老板自己也是房车爱好者，价格公道。", reporter: "房车老张", time: "2周前", likes: 29 },
+    { id: 10, name: "格尔木市人民医院", cat: "repair", type: ["medical", "rescue"], lat: 36.4014, lng: 94.9043, note: "进藏前建议在这做个体检，高原反应急救设备齐全。", reporter: "阳光房车族", time: "3周前", likes: 45 }
+];
+
+const stationTypeMap = {
+    // 游玩·吃喝
+    scenic:  { icon: "fa-camera",        color: "#E84C3D", label: "景点" },
+    food:    { icon: "fa-utensils",      color: "#F5A623", label: "美食" },
+    route:   { icon: "fa-route",         color: "#9B59B6", label: "路线" },
+    // 驻车补给
+    water:   { icon: "fa-tint",          color: "#3B8BEB", label: "加水" },
+    power:   { icon: "fa-charging-station", color: "#F39C12", label: "加电" },
+    dump:    { icon: "fa-trash-alt",     color: "#7ED321", label: "排污" },
+    fuel:    { icon: "fa-gas-pump",       color: "#E84C3D", label: "补油" },
+    // 车友社交
+    meetup:  { icon: "fa-users",         color: "#E84393", label: "车友会面" },
+    // 维修·救援·医疗
+    repair:  { icon: "fa-wrench",        color: "#636E72", label: "维修" },
+    rescue:  { icon: "fa-ambulance",     color: "#D63031", label: "救援" },
+    medical: { icon: "fa-hospital",      color: "#00B894", label: "医疗" }
+};
+
+let map = null;
+let markers = [];
+let currentFilter = 'all';
+
+// ===== 地图初始化 =====
+function initMap() {
+    if (map) return;
+    map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18
+    }).addTo(map);
+
+    // 把缩放控件放到右下角
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    renderMarkers();
+}
+
+// ===== 自定义图标 =====
+function makeMarkerIcon(type) {
+    var info = stationTypeMap[type] || stationTypeMap.water;
+    var html = '<div style="background:' + info.color + ';width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">' +
+        '<i class="fas ' + info.icon + '" style="transform:rotate(45deg);color:#fff;font-size:14px;"></i>' +
+        '</div>';
+    return L.divIcon({ html: html, className: '', iconSize: [36, 36], iconAnchor: [18, 36], popupAnchor: [0, -36] });
+}
+
+function makeMultiTypeIcon(types) {
+    var bg = '#8B7355';
+    var icons = types.map(function(t) {
+        var info = stationTypeMap[t];
+        return '<i class="fas ' + info.icon + '" style="color:' + info.color + ';font-size:12px;margin:0 1px;"></i>';
+    }).join('');
+    var html = '<div style="background:' + bg + ';width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">' +
+        '<div style="transform:rotate(45deg);color:#fff;font-size:11px;">' + icons + '</div>' +
+        '</div>';
+    return L.divIcon({ html: html, className: '', iconSize: [40, 40], iconAnchor: [20, 40], popupAnchor: [0, -40] });
+}
+
+// ===== 渲染标记 =====
+function renderMarkers() {
+    markers.forEach(function(m) { map.removeLayer(m); });
+    markers = [];
+
+    stations.forEach(function(s) {
+        if (currentFilter !== 'all' && s.cat !== currentFilter) return;
+        var icon = s.type.length > 1 ? makeMultiTypeIcon(s.type) : makeMarkerIcon(s.type[0]);
+        var marker = L.marker([s.lat, s.lng], { icon: icon })
+            .addTo(map)
+            .bindPopup(createStationPopup(s));
+        marker.on('click', function() { openStationDetail(s.id); });
+        markers.push(marker);
+    });
+}
+
+function createStationPopup(s) {
+    var typeLabels = s.type.map(function(t) { return stationTypeMap[t].label; }).join(' · ');
+    return '<div style="min-width:180px;">' +
+        '<div style="font-weight:700;font-size:15px;margin-bottom:4px;">' + s.name + '</div>' +
+        '<div style="font-size:12px;color:#7A6B5E;margin-bottom:6px;">' + typeLabels + '</div>' +
+        '<div style="font-size:13px;color:#5A4D40;line-height:1.5;">' + s.note.substring(0, 60) + (s.note.length > 60 ? '...' : '') + '</div>' +
+        '<div style="font-size:11px;color:#B8A99A;margin-top:6px;">' + s.reporter + ' · ' + s.time + '</div>' +
+        '</div>';
+}
+
+// ===== 筛选 =====
+function filterByCat(cat, el) {
+    currentFilter = cat;
+    $$('.map-filter-item').forEach(function(item) { item.classList.remove('active'); });
+    if (el) el.classList.add('active');
+    renderMarkers();
+}
+
+// ===== 补给点详情 =====
+function openStationDetail(id) {
+    var s = stations.find(function(x) { return x.id === id; });
+    if (!s) return;
+
+    // 找到该分类下的其他上报人（模拟：同一位置附近其他用户也提过这个点）
+    var relatedUsers = stations.filter(function(x) {
+        return x.cat === s.cat && x.id !== s.id;
+    }).slice(0, 3);
+
+    var typeLabels = s.type.map(function(t) {
+        var info = stationTypeMap[t];
+        return '<span class="station-tag" style="background:' + info.color + '20;color:' + info.color + ';">' +
+            '<i class="fas ' + info.icon + '"></i> ' + info.label + '</span>';
+    }).join('');
+
+    var relatedHtml = '';
+    if (relatedUsers.length > 0) {
+        relatedHtml = '<div class="station-related">' +
+            '<div class="station-related-title"><i class="fas fa-user-friends"></i> 相关车友</div>' +
+            relatedUsers.map(function(u) {
+                return '<div class="station-related-user" onclick="event.stopPropagation();openStationDetail(' + u.id + ')">' +
+                    '<div class="station-related-avatar"><i class="fas fa-user"></i></div>' +
+                    '<div class="station-related-info">' +
+                        '<div class="station-related-name">' + u.reporter + '</div>' +
+                        '<div class="station-related-note">' + u.name + '</div>' +
+                    '</div>' +
+                    '<i class="fas fa-chevron-right"></i>' +
+                '</div>';
+            }).join('') +
+        '</div>';
+    }
+
+    $('#stationDetailBody').innerHTML =
+        '<div class="station-detail-types">' + typeLabels + '</div>' +
+        '<div class="station-detail-cat"><i class="fas fa-tag"></i> ' + catLabelMap[s.cat] + '</div>' +
+        '<div class="station-detail-name">' + s.name + '</div>' +
+        '<div class="station-detail-meta">' +
+            '<span><i class="fas fa-user"></i> ' + s.reporter + '</span>' +
+            '<span><i class="fas fa-clock"></i> ' + s.time + '</span>' +
+            '<span><i class="fas fa-thumbs-up"></i> ' + s.likes + '</span>' +
+        '</div>' +
+        '<div class="station-detail-note">' + s.note + '</div>' +
+        relatedHtml +
+        '<div class="station-detail-actions">' +
+            '<button class="station-action-btn" onclick="likeStation(' + s.id + ')"><i class="fas fa-thumbs-up"></i> 有用</button>' +
+            '<button class="station-action-btn" onclick="chatWithUser(\'' + s.reporter + '\')"><i class="fas fa-comment"></i> 聊天</button>' +
+            '<button class="station-action-btn" onclick="navigateToStation(' + s.lat + ',' + s.lng + ')"><i class="fas fa-location-arrow"></i> 导航</button>' +
+        '</div>';
+
+    $('#stationDetailModal').style.display = 'flex';
+}
+
+function closeStationDetail() { $('#stationDetailModal').style.display = 'none'; }
+
+function showAlertDetail() {
+    var html = alertData.map(function(a) {
+        return '<div class="alert-detail-item alert-' + a.level + '">' +
+            '<div class="alert-detail-header">' +
+                '<span class="alert-detail-badge">' + a.levelText + '</span>' +
+                '<span class="alert-detail-type">' + a.type + '</span>' +
+            '</div>' +
+            '<div class="alert-detail-area"><i class="fas fa-map-marker-alt"></i> ' + a.area + '</div>' +
+            '<div class="alert-detail-time"><i class="fas fa-clock"></i> ' + a.time + '</div>' +
+            '<div class="alert-detail-desc">' + a.description + '</div>' +
+        '</div>';
+    }).join('');
+    $('#alertDetailBody').innerHTML = html;
+    $('#alertDetailModal').style.display = 'flex';
+}
+
+function closeAlertDetail() { $('#alertDetailModal').style.display = 'none'; }
+
+function likeStation(id) {
+    var s = stations.find(function(x) { return x.id === id; });
+    if (s) { s.likes++; openStationDetail(id); showVoiceToast('👍', '感谢反馈！'); }
+}
+
+function chatWithUser(name) {
+    showVoiceToast('💬', '正在联系 ' + name + '...');
+    setTimeout(function() {
+        $('#stationDetailModal').style.display = 'none';
+        switchTab(3);
+    }, 800);
+}
+
+function navigateToStation(lat, lng) {
+    showVoiceToast('🧭', '正在打开导航...');
+    window.open('https://uri.amap.com/marker?position=' + lng + ',' + lat + '&name=补给点&mode=car&policy=1&callnative=1');
+}
+
+// ===== 上报补给点 =====
+// 分类切换时更新可选项
+function updateTypeOptions() {
+    var cat = document.querySelector('input[name="stationCat"]:checked');
+    if (!cat) return;
+    var catTypes = {
+        play: [
+            {v:'scenic', l:'景点', i:'fa-camera'},
+            {v:'food', l:'美食', i:'fa-utensils'},
+            {v:'route', l:'游玩路线', i:'fa-route'}
+        ],
+        supply: [
+            {v:'water', l:'加水', i:'fa-tint'},
+            {v:'power', l:'加电', i:'fa-charging-station'},
+            {v:'dump', l:'排污', i:'fa-trash-alt'},
+            {v:'fuel', l:'补油', i:'fa-gas-pump'}
+        ],
+        repair: [
+            {v:'repair', l:'维修站', i:'fa-wrench'},
+            {v:'rescue', l:'道路救援', i:'fa-ambulance'},
+            {v:'medical', l:'医疗点', i:'fa-hospital'}
+        ]
+    };
+    var types = catTypes[cat.value] || [];
+    var group = $('#stationTypeGroup');
+    group.innerHTML = types.map(function(t) {
+        return '<label class="station-type-check"><input type="checkbox" value="' + t.v + '"> <i class="fas ' + t.i + '"></i> ' + t.l + '</label>';
+    }).join('');
+}
+
+function openAddStationModal() {
+    $('#addStationModal').style.display = 'flex';
+    // 默认选中第一个分类
+    var first = document.querySelector('#addStationModal input[name="stationCat"]');
+    if (first) { first.checked = true; updateTypeOptions(); }
+}
+
+function closeAddStationModal() {
+    $('#addStationModal').style.display = 'none';
+}
+
+function submitStation() {
+    var name = $('#stationName').value.trim();
+    var note = $('#stationNote').value.trim();
+    var reporter = $('#stationReporter').value.trim();
+    var checkboxes = document.querySelectorAll('#addStationModal input[type=checkbox]');
+    var types = [];
+    checkboxes.forEach(function(cb) { if (cb.checked) types.push(cb.value); });
+
+    if (!name) { showVoiceToast('⚠️', '请填写补给点名称'); return; }
+    if (types.length === 0) { showVoiceToast('⚠️', '请至少选择一种类型'); return; }
+    if (!reporter) { showVoiceToast('⚠️', '请填写你的昵称'); return; }
+
+    // 模拟：在地图中心附近随机偏移一个坐标
+    var center = map.getCenter();
+    var catRadio = document.querySelector('#addStationModal input[name="stationCat"]:checked');
+    var cat = catRadio ? catRadio.value : 'supply';
+
+    var newStation = {
+        id: stations.length + 1,
+        name: name,
+        cat: cat,
+        type: types,
+        lat: center.lat + (Math.random() - 0.5) * 0.5,
+        lng: center.lng + (Math.random() - 0.5) * 0.5,
+        note: note || '暂无备注',
+        reporter: reporter,
+        time: "刚刚",
+        likes: 0
+    };
+    stations.push(newStation);
+
+    renderMarkers();
+    closeAddStationModal();
+
+    // 清空表单
+    $('#stationName').value = '';
+    $('#stationNote').value = '';
+    $('#stationReporter').value = '';
+    document.querySelectorAll('#addStationModal input[type=checkbox]').forEach(function(cb) { cb.checked = false; });
+    document.querySelectorAll('#addStationModal input[name=stationCat]').forEach(function(r) { r.checked = false; });
+
+    showVoiceToast('✅', '上报成功！感谢分享');
+
+    // 定位到新点位
+    setTimeout(function() {
+        map.setView([newStation.lat, newStation.lng], 12);
+    }, 500);
+}
+
 // ===== 初始化 =====
 function init() {
     renderMasonryFeed();
@@ -632,6 +935,11 @@ function init() {
 
     // 驾驶模式按钮
     $('#driveModeBtn').addEventListener('click', toggleDriveMode);
+
+    // 分类切换
+    document.querySelectorAll('#addStationModal input[name="stationCat"]').forEach(function(r) {
+        r.addEventListener('change', updateTypeOptions);
+    });
 
     // 社区Tabs
     $$('.comm-tab').forEach(function(tab) {
