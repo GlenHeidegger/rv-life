@@ -1284,7 +1284,7 @@ body {
     top: 120px;
     left: 50%;
     transform: translateX(-50%);
-    width: calc(100% - 24px);
+    width: auto;
     max-width: 406px;
     z-index: 1400;
     background: rgba(255,255,255,0.92);
@@ -1340,7 +1340,7 @@ body {
     top: 56px;
     left: 50%;
     transform: translateX(-50%);
-    width: calc(100% - 24px);
+    width: auto;
     max-width: 406px;
     z-index: 1500;
     background: rgba(255,243,205,0.95);
