@@ -50,6 +50,8 @@ body {
     padding: 0 16px 16px;
     position: relative;
     z-index: 1;
+    height: 100%;
+    box-sizing: border-box;
 }
 
 /* ===== 顶部通栏 ===== */
