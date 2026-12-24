@@ -952,6 +952,9 @@ function init() {
     // 驾驶模式按钮
     $('#driveModeBtn').addEventListener('click', toggleDriveMode);
 
+    // 地图初始化（页面默认显示地图页，需要手动触发）
+    initMap();
+
     // 分类切换
     document.querySelectorAll('#addStationModal input[name="stationCat"]').forEach(function(r) {
         r.addEventListener('change', updateTypeOptions);
