@@ -1429,6 +1429,37 @@ body {
 }
 
 /* 地图上报按钮 */
+
+/* 筛选按钮 */
+.map-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+    font-size: 13px;
+    color: #5A4D42;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+.map-filter-item:active {
+    background: rgba(212,137,106,0.15);
+    color: #D4896A;
+}
+.map-filter-item.active {
+    background: #D4896A;
+    color: #fff;
+}
+.map-filter-item i {
+    font-size: 13px;
+}
+
 .map-fab {
     position: absolute;
     top: 116px;
