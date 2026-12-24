@@ -1445,10 +1445,10 @@ body {
 /* 筛选栏 */
 .map-filter-bar {
     position: absolute;
-    bottom: 20px;
+    bottom: 95px;
     left: 12px;
     right: 12px;
-    z-index: 1100;
+    z-index: 1200;
     display: flex;
     gap: 6px;
     background: rgba(255,255,255,0.95);
@@ -1784,3 +1784,8 @@ body {
 .friend-item { position: relative; }
 
 ::-webkit-scrollbar { width: 0; height: 0; }
+
+/* Leaflet zoom control 不被底栏遮挡 */
+.leaflet-control-zoom {
+    z-index: 1200 !important;
+}
