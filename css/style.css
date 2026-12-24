@@ -28,6 +28,8 @@ body {
     min-height: 100vh;
     background: #F5F0EB;
     position: relative;
+    padding-bottom: 70px;
+    overflow: hidden;
 }
 
 /* ===== 页面 ===== */
@@ -37,11 +39,20 @@ body {
     transition: opacity 0.25s ease;
 }
 
+.page-map {
+    display: none;
+    height: calc(100vh - 70px);
+    position: relative;
+    overflow: hidden;
+}
+
+.page-map.active {
+    display: block;
+}
+
 .page.active {
     display: block;
     opacity: 1;
-    position: relative;
-    overflow: visible;
 }
 
 .page-content {
@@ -1253,7 +1264,7 @@ body {
     top: 0;
     left: 0;
     width: 100%;
-    height: calc(100vh - 70px);
+    height: 100%;
     overflow: hidden;
     z-index: 0;
 }
