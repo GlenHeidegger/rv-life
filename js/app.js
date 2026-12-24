@@ -674,8 +674,15 @@ let currentFilter = 'all';
 
 // ===== 地图初始化 =====
 function initMap() {
-    if (map) return;
-    // 确保容器有高度后再初始化（避免 Leaflet 在 0 高度容器里创建无效实例）
+    // 如果 map 已存在且有效（有瓦片/panes），直接返回
+    if (map && map._loaded) return;
+    // 如果 map 存在但无效（容器高度为0时创建的），重建
+    if (map) {
+        var mc = document.getElementById('mapContainer');
+        if (mc) mc.innerHTML = '<div id="map" style="width:100%;height:100%;"></div>';
+        map = null;
+    }
+    // 确保容器有高度后再初始化
     function doInit() {
         var mc = document.getElementById('mapContainer');
         var md = document.getElementById('map');
