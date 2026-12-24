@@ -680,8 +680,7 @@ let currentFilter = 'all';
 function initMap() {
     if (map) { map.invalidateSize(); return; }
     // 等 DOM 完全可见后再创建地图
-    var tries = 0;
-    var check = function() {
+    function doInit() {
         var mapDiv = document.getElementById('map');
         if (mapDiv && mapDiv.offsetWidth > 0 && mapDiv.offsetHeight > 0) {
             map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
@@ -691,12 +690,18 @@ function initMap() {
             }).addTo(map);
             L.control.zoom({ position: 'bottomright' }).addTo(map);
             renderMarkers();
-        } else if (tries < 20) {
-            tries++;
-            setTimeout(check, 100);
         }
-    };
-    check();
+    }
+    doInit();
+    // 多试几次确保成功
+    setTimeout(doInit, 200);
+    setTimeout(doInit, 500);
+    setTimeout(doInit, 1000);
+    setTimeout(doInit, 2000);
+    setTimeout(function() {
+        if (!map) doInit();
+        if (!map) console.warn('Map init failed after 3s');
+    }, 3000);
 }
 
 // ===== 自定义图标 =====
