@@ -165,13 +165,9 @@ function switchTab(index) {
     $('#topBarTitle').textContent = tabTitles[index];
     window.scrollTo(0, 0);
 
-    // 地图页延迟初始化
+    // 地图页延迟初始化（等 DOM 可见后再渲染）
     if (index === 0) {
-        setTimeout(function() {
-            initMap();
-            // 再延时 invalidateSize 确保渲染
-            setTimeout(function() { if (map) map.invalidateSize(); }, 300);
-        }, 200);
+        setTimeout(initMap, 100);
     }
 }
 
@@ -678,54 +674,25 @@ let currentFilter = 'all';
 
 // ===== 地图初始化 =====
 function initMap() {
-    if (map) { map.invalidateSize(); return; }
-    // ===== 强制修复容器尺寸（不依赖CSS） =====
-    var pageMap = document.getElementById('page-map');
-    var mapContainer = document.getElementById('mapContainer');
-    var mapDiv = document.getElementById('map');
-    var vh = window.innerHeight;
-    var fixHeight = vh - 70;
-    if (pageMap) { pageMap.style.height = fixHeight + 'px'; pageMap.style.position = 'relative'; pageMap.style.overflow = 'hidden'; pageMap.style.display = 'block'; }
-    if (mapContainer) { mapContainer.style.position = 'absolute'; mapContainer.style.top = '0'; mapContainer.style.left = '0'; mapContainer.style.right = '0'; mapContainer.style.bottom = '0'; mapContainer.style.width = '100%'; mapContainer.style.height = '100%'; mapContainer.style.zIndex = '0'; }
-    if (mapDiv) { mapDiv.style.width = '100%'; mapDiv.style.height = '100%'; mapDiv.style.background = '#D8E8E0'; }
-    // ===== 强制修复浮层位置（不依赖CSS） =====
-    var alertBanner = document.querySelector('.map-alert-banner');
-    var weatherCard = document.querySelector('.map-weather-card');
-    var filterBar = document.querySelector('.map-filter-bar');
-    if (alertBanner) { alertBanner.style.position = 'absolute'; alertBanner.style.top = '56px'; alertBanner.style.left = '12px'; alertBanner.style.right = '12px'; alertBanner.style.zIndex = '1500'; alertBanner.style.maxWidth = '406px'; }
-    if (weatherCard) { weatherCard.style.position = 'absolute'; weatherCard.style.top = '116px'; weatherCard.style.left = '12px'; weatherCard.style.right = '12px'; weatherCard.style.zIndex = '1400'; weatherCard.style.maxWidth = '406px'; }
-    if (filterBar) { filterBar.style.position = 'absolute'; filterBar.style.top = '210px'; filterBar.style.left = '12px'; filterBar.style.right = '12px'; filterBar.style.zIndex = '1100'; }
-    // ===== Leaflet 瓦片修复 =====
-    setTimeout(function() {
-        var tiles = document.querySelectorAll('.leaflet-tile-pane, .leaflet-tile-pane img');
-        tiles.forEach(function(t) { t.style.visibility = 'visible'; });
-    }, 500);
-    // ===== 初始化地图 =====
-    function doInit() {
-        var w = mapDiv ? mapDiv.offsetWidth : 0;
-        var h = mapDiv ? mapDiv.offsetHeight : 0;
-        if (w > 0 && h > 0) {
-            map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors',
-                maxZoom: 18
-            }).addTo(map);
-            L.control.zoom({ position: 'bottomright' }).addTo(map);
-            renderMarkers();
-            setTimeout(function() { if (map) map.invalidateSize(); }, 300);
-        }
-    }
-    doInit();
-    setTimeout(doInit, 200);
-    setTimeout(doInit, 500);
-    setTimeout(doInit, 1000);
-    setTimeout(doInit, 2000);
-    setTimeout(function() { if (!map) doInit(); if (!map) console.warn('Map init failed after 3s'); }, 3000);
-}
-    setTimeout(function() {
-        if (!map) doInit();
-        if (!map) console.warn('Map init failed after 3s');
-    }, 3000);
+    if (map) return;
+    // 强制确保容器有高度
+    var mc = document.getElementById('mapContainer');
+    var md = document.getElementById('map');
+    if (mc) { mc.style.height = (window.innerHeight - 140) + 'px'; }
+    if (md) { md.style.height = '100%'; }
+    map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 18
+    }).addTo(map);
+
+    // 把缩放控件放到右下角
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+
+    renderMarkers();
+    // 延迟修复尺寸确保瓦片加载
+    setTimeout(function() { if (map) map.invalidateSize(); }, 300);
 }
 
 // ===== 自定义图标 =====
@@ -975,9 +942,6 @@ function init() {
 
     // 驾驶模式按钮
     $('#driveModeBtn').addEventListener('click', toggleDriveMode);
-
-    // 地图初始化（页面默认显示地图页，需要手动触发）
-    initMap();
 
     // 分类切换
     document.querySelectorAll('#addStationModal input[name="stationCat"]').forEach(function(r) {
