@@ -679,10 +679,32 @@ let currentFilter = 'all';
 // ===== 地图初始化 =====
 function initMap() {
     if (map) { map.invalidateSize(); return; }
-    // 等 DOM 完全可见后再创建地图
+    // ===== 强制修复容器尺寸（不依赖CSS） =====
+    var pageMap = document.getElementById('page-map');
+    var mapContainer = document.getElementById('mapContainer');
+    var mapDiv = document.getElementById('map');
+    var vh = window.innerHeight;
+    var fixHeight = vh - 70;
+    if (pageMap) { pageMap.style.height = fixHeight + 'px'; pageMap.style.position = 'relative'; pageMap.style.overflow = 'hidden'; pageMap.style.display = 'block'; }
+    if (mapContainer) { mapContainer.style.position = 'absolute'; mapContainer.style.top = '0'; mapContainer.style.left = '0'; mapContainer.style.right = '0'; mapContainer.style.bottom = '0'; mapContainer.style.width = '100%'; mapContainer.style.height = '100%'; mapContainer.style.zIndex = '0'; }
+    if (mapDiv) { mapDiv.style.width = '100%'; mapDiv.style.height = '100%'; mapDiv.style.background = '#D8E8E0'; }
+    // ===== 强制修复浮层位置（不依赖CSS） =====
+    var alertBanner = document.querySelector('.map-alert-banner');
+    var weatherCard = document.querySelector('.map-weather-card');
+    var filterBar = document.querySelector('.map-filter-bar');
+    if (alertBanner) { alertBanner.style.position = 'absolute'; alertBanner.style.top = '56px'; alertBanner.style.left = '12px'; alertBanner.style.right = '12px'; alertBanner.style.zIndex = '1500'; alertBanner.style.maxWidth = '406px'; }
+    if (weatherCard) { weatherCard.style.position = 'absolute'; weatherCard.style.top = '116px'; weatherCard.style.left = '12px'; weatherCard.style.right = '12px'; weatherCard.style.zIndex = '1400'; weatherCard.style.maxWidth = '406px'; }
+    if (filterBar) { filterBar.style.position = 'absolute'; filterBar.style.top = '210px'; filterBar.style.left = '12px'; filterBar.style.right = '12px'; filterBar.style.zIndex = '1100'; }
+    // ===== Leaflet 瓦片修复 =====
+    setTimeout(function() {
+        var tiles = document.querySelectorAll('.leaflet-tile-pane, .leaflet-tile-pane img');
+        tiles.forEach(function(t) { t.style.visibility = 'visible'; });
+    }, 500);
+    // ===== 初始化地图 =====
     function doInit() {
-        var mapDiv = document.getElementById('map');
-        if (mapDiv && mapDiv.offsetWidth > 0 && mapDiv.offsetHeight > 0) {
+        var w = mapDiv ? mapDiv.offsetWidth : 0;
+        var h = mapDiv ? mapDiv.offsetHeight : 0;
+        if (w > 0 && h > 0) {
             map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '© OpenStreetMap contributors',
@@ -690,14 +712,16 @@ function initMap() {
             }).addTo(map);
             L.control.zoom({ position: 'bottomright' }).addTo(map);
             renderMarkers();
+            setTimeout(function() { if (map) map.invalidateSize(); }, 300);
         }
     }
     doInit();
-    // 多试几次确保成功
     setTimeout(doInit, 200);
     setTimeout(doInit, 500);
     setTimeout(doInit, 1000);
     setTimeout(doInit, 2000);
+    setTimeout(function() { if (!map) doInit(); if (!map) console.warn('Map init failed after 3s'); }, 3000);
+}
     setTimeout(function() {
         if (!map) doInit();
         if (!map) console.warn('Map init failed after 3s');
