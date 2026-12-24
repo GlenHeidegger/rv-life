@@ -165,9 +165,13 @@ function switchTab(index) {
     $('#topBarTitle').textContent = tabTitles[index];
     window.scrollTo(0, 0);
 
-    // 地图页延迟初始化（等 DOM 可见后再渲染）
+    // 地图页延迟初始化
     if (index === 0) {
-        setTimeout(initMap, 100);
+        setTimeout(function() {
+            initMap();
+            // 再延时 invalidateSize 确保渲染
+            setTimeout(function() { if (map) map.invalidateSize(); }, 300);
+        }, 200);
     }
 }
 
@@ -674,18 +678,25 @@ let currentFilter = 'all';
 
 // ===== 地图初始化 =====
 function initMap() {
-    if (map) return;
-    map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
-        maxZoom: 18
-    }).addTo(map);
-
-    // 把缩放控件放到右下角
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-    renderMarkers();
+    if (map) { map.invalidateSize(); return; }
+    // 等 DOM 完全可见后再创建地图
+    var tries = 0;
+    var check = function() {
+        var mapDiv = document.getElementById('map');
+        if (mapDiv && mapDiv.offsetWidth > 0 && mapDiv.offsetHeight > 0) {
+            map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18
+            }).addTo(map);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
+            renderMarkers();
+        } else if (tries < 20) {
+            tries++;
+            setTimeout(check, 100);
+        }
+    };
+    check();
 }
 
 // ===== 自定义图标 =====
