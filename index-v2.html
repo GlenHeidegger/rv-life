@@ -6,17 +6,7 @@
     <title>RV 生活家</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=202612250340">
-    <script>
-        // 强制 app.js 用最新版本（绕过缓存）
-        var scripts = document.querySelectorAll('script[src*="app.js"]');
-        scripts.forEach(function(s) {
-            var src = s.src;
-            if (src.indexOf('v=20261225') === -1) {
-                s.src = src + (src.indexOf('?') === -1 ? '?' : '&') + 'v=202612250340';
-            }
-        });
-    </script>
+    <link rel="stylesheet" href="css/style.css?v=202612250350">
 </head>
 <body>
 <div id="app">
@@ -289,15 +279,7 @@
     <div class="voice-toast" id="voiceToast"><i></i><span></span></div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/app.js?v=202612250340"></script>
+    <script src="js/app.js?v=202612250350"></script>
 </div>
-    <script>
-        // 注册 Service Worker 绕过缓存
-        if ('serviceWorker' in navigator) {
-            var swCode = 'self.addEventListener("fetch", function(e) { e.respondWith(fetch(e.request, {cache: "reload"})); });';
-            var blob = new Blob([swCode], {type: 'application/javascript'});
-            navigator.serviceWorker.register(URL.createObjectURL(blob));
-        }
-    </script>
 </body>
 </html>

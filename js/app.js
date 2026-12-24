@@ -674,16 +674,24 @@ let currentFilter = 'all';
 
 // ===== 地图初始化 =====
 function initMap() {
-    if (map) return;
+    // 如果 map 已存在但无效（容器高度为0时创建），需要重建
+    if (map) {
+        var mc = document.getElementById('mapContainer');
+        if (mc && mc.offsetHeight > 0) {
+            map.invalidateSize();
+            return;
+        }
+        // map 无效，移除旧实例
+        if (mc) mc.innerHTML = '<div id="map" style="width:100%;height:100%;"></div>';
+        map = null;
+    }
     // 强制确保容器有高度后再初始化
     function doInit() {
         var mc = document.getElementById('mapContainer');
         var md = document.getElementById('map');
         if (!mc || !md) return;
-        // 确保容器有高度
         mc.style.height = (window.innerHeight - 140) + 'px';
         md.style.height = '100%';
-        // 必须等浏览器布局完成后才能创建地图
         if (mc.offsetHeight <= 0 || md.offsetHeight <= 0) {
             setTimeout(doInit, 100);
             return;
@@ -696,7 +704,6 @@ function initMap() {
         L.control.zoom({ position: 'bottomright' }).addTo(map);
         renderMarkers();
     }
-    // 延迟一帧确保 DOM 渲染完成
     requestAnimationFrame(doInit);
 }
 
