@@ -1448,8 +1448,8 @@ body {
 .map-filter-bar {
     position: absolute;
     bottom: 95px;
-    left: 16px;
-    right: 16px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 1200;
     display: flex;
     gap: 8px;
@@ -1463,6 +1463,8 @@ body {
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     justify-content: center;
+    width: fit-content;
+    max-width: calc(100% - 80px);
 }
 .map-filter-bar::-webkit-scrollbar { display: none; }
 
