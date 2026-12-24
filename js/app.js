@@ -675,24 +675,29 @@ let currentFilter = 'all';
 // ===== 地图初始化 =====
 function initMap() {
     if (map) return;
-    // 强制确保容器有高度
-    var mc = document.getElementById('mapContainer');
-    var md = document.getElementById('map');
-    if (mc) { mc.style.height = (window.innerHeight - 140) + 'px'; }
-    if (md) { md.style.height = '100%'; }
-    map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
-        maxZoom: 18
-    }).addTo(map);
-
-    // 把缩放控件放到右下角
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-    renderMarkers();
-    // 延迟修复尺寸确保瓦片加载
-    setTimeout(function() { if (map) map.invalidateSize(); }, 300);
+    // 强制确保容器有高度后再初始化
+    function doInit() {
+        var mc = document.getElementById('mapContainer');
+        var md = document.getElementById('map');
+        if (!mc || !md) return;
+        // 确保容器有高度
+        mc.style.height = (window.innerHeight - 140) + 'px';
+        md.style.height = '100%';
+        // 必须等浏览器布局完成后才能创建地图
+        if (mc.offsetHeight <= 0 || md.offsetHeight <= 0) {
+            setTimeout(doInit, 100);
+            return;
+        }
+        map = L.map('map', { zoomControl: false }).setView([35.0, 105.0], 4);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        }).addTo(map);
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        renderMarkers();
+    }
+    // 延迟一帧确保 DOM 渲染完成
+    requestAnimationFrame(doInit);
 }
 
 // ===== 自定义图标 =====
