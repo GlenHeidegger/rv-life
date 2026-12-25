@@ -561,7 +561,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 24px 24px 90px;
 }
 
 .modal-overlay {
@@ -578,7 +578,7 @@ body {
     border-radius: 20px;
     width: 100%;
     max-width: 430px;
-    max-height: 80vh;
+    max-height: 70vh;
     overflow-y: auto;
     z-index: 1;
     animation: modalIn 0.25s ease;
@@ -1638,21 +1638,23 @@ body {
 
 .station-detail-actions {
     display: flex;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 .station-action-btn {
-    flex: 1;
-    padding: 10px;
+    flex: 1 1 45%;
+    min-width: 0;
+    padding: 10px 6px;
     border: none;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     transition: all 0.2s;
 }
 
