@@ -1450,7 +1450,7 @@ body {
 /* 筛选栏 */
 .map-filter-bar {
     position: absolute;
-    bottom: 95px;
+    bottom: 115px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 1200;
