@@ -9,7 +9,7 @@
     <title>RV 生活家</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=202612260437">
+    <link rel="stylesheet" href="css/style.css?v=202612260500">
 </head>
 <body>
 <div id="app">
@@ -41,18 +41,25 @@
                 </div>
             </div>
             <!-- 地图三大类筛选 -->
-            <div class="map-filter-bar">
-                <div class="map-filter-item active" data-cat="all" onclick="filterByCat('all',this)">
-                    <i class="fas fa-globe"></i><span class="tab-text"><span class="tab-line1">全部</span><span class="tab-line2">标记</span></span>
+            <div class="map-filter-wrap">
+                <div class="map-filter-group map-filter-left">
+                    <div class="map-filter-item active" data-cat="all" onclick="filterByCat('all',this)">
+                        <i class="fas fa-globe"></i><span class="tab-text"><span class="tab-line1">全部</span><span class="tab-line2">标记</span></span>
+                    </div>
+                    <div class="map-filter-item" data-cat="play" onclick="filterByCat('play',this)">
+                        <i class="fas fa-camera"></i><span class="tab-text"><span class="tab-line1">游玩</span><span class="tab-line2">吃喝</span></span>
+                    </div>
                 </div>
-                <div class="map-filter-item" data-cat="play" onclick="filterByCat('play',this)">
-                    <i class="fas fa-camera"></i><span class="tab-text"><span class="tab-line1">游玩</span><span class="tab-line2">吃喝</span></span>
+                <div class="map-fab map-center-fab" onclick="openAddStationModal()">
+                    <i class="fas fa-plus"></i>
                 </div>
-                <div class="map-filter-item" data-cat="supply" onclick="filterByCat('supply',this)">
-                    <i class="fas fa-tint"></i><span class="tab-text"><span class="tab-line1">驻车</span><span class="tab-line2">补给</span></span>
-                </div>
-                <div class="map-filter-item" data-cat="repair" onclick="filterByCat('repair',this)">
-                    <i class="fas fa-wrench"></i><span class="tab-text"><span class="tab-line1">维修</span><span class="tab-line2">救援</span></span>
+                <div class="map-filter-group map-filter-right">
+                    <div class="map-filter-item" data-cat="supply" onclick="filterByCat('supply',this)">
+                        <i class="fas fa-tint"></i><span class="tab-text"><span class="tab-line1">驻车</span><span class="tab-line2">补给</span></span>
+                    </div>
+                    <div class="map-filter-item" data-cat="repair" onclick="filterByCat('repair',this)">
+                        <i class="fas fa-wrench"></i><span class="tab-text"><span class="tab-line1">维修</span><span class="tab-line2">救援</span></span>
+                    </div>
                 </div>
             </div>
             <!-- 预警横幅 -->
@@ -64,10 +71,10 @@
                 </div>
                 <i class="fas fa-chevron-down"></i>
             </div>
-            <!-- 上报按钮 -->
-            <div class="map-fab" onclick="openAddStationModal()">
+            <!-- 上报按钮（已移到筛选栏中间） -->
+            <!-- <div class="map-fab" onclick="openAddStationModal()">
                 <i class="fas fa-plus"></i>
-            </div>
+            </div> -->
         </div>
     </div>
 
