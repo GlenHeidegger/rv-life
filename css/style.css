@@ -1450,7 +1450,7 @@ body {
 /* 筛选栏（小红书式：加号嵌在中间） */
 .map-filter-bar {
     position: absolute;
-    bottom: 115px;
+    bottom: 100px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 1200;
