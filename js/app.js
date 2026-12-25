@@ -715,8 +715,7 @@ function renderMarkers() {
         if (currentFilter !== 'all' && s.cat !== currentFilter) return;
         var icon = s.type.length > 1 ? makeMultiTypeIcon(s.type) : makeMarkerIcon(s.type[0]);
         var marker = L.marker([s.lat, s.lng], { icon: icon })
-            .addTo(map)
-            .bindPopup(createStationPopup(s));
+            .addTo(map);
         marker.on('click', function() { openStationDetail(s.id); });
         markers.push(marker);
     });
