@@ -569,9 +569,11 @@ body {
     top: 0; left: 0; right: 0; bottom: 0;
     background: rgba(61,56,50,0.45);
     z-index: 0;
+    pointer-events: auto;
 }
 
 .modal-content {
+    position: relative;
     background: #fff;
     border-radius: 20px;
     width: 100%;
