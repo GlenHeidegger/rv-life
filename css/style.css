@@ -1488,6 +1488,7 @@ body {
 
 /* 加号按钮样式（嵌在筛选栏中间，与社区页加号同尺寸） */
 .map-filter-fab {
+    margin-top: -10px;
     display: flex;
     align-items: center;
     justify-content: center;
