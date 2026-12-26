@@ -210,7 +210,7 @@ body {
 
 .post-header {
     display: flex;
-    align-items: stretch;
+    align-items: center;
     padding: 14px 16px 10px;
 }
 
@@ -436,7 +436,7 @@ body {
 
 .friends-search {
     display: flex;
-    align-items: stretch;
+    align-items: center;
     background: #FFFFFF;
     border: 1.5px solid #E8DFD6;
     border-radius: 24px;
@@ -459,7 +459,7 @@ body {
 
 .friend-item {
     display: flex;
-    align-items: stretch;
+    align-items: center;
     background: #FFFFFF;
     border-radius: 14px;
     padding: 14px 16px;
@@ -701,7 +701,7 @@ body {
 /* ===== 我的页面 ===== */
 .profile-header {
     display: flex;
-    align-items: stretch;
+    align-items: center;
     background: #FFFFFF;
     border-radius: 20px;
     padding: 22px;
@@ -733,7 +733,7 @@ body {
     border-radius: 50%;
     background: #F5F0EB;
     display: flex;
-    align-items: stretch;
+    align-items: center;
     justify-content: center;
     color: #8B7355;
     font-size: 14px;
@@ -1176,7 +1176,7 @@ body {
 }
 .chat-input-bar {
     display: flex;
-    align-items: stretch;
+    align-items: center;
     gap: 4px;
     padding: 12px 16px;
     border-top: 1px solid #F5F0EB;
@@ -1202,7 +1202,7 @@ body {
     color: #fff;
     border: none;
     display: flex;
-    align-items: stretch;
+    align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
