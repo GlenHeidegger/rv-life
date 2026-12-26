@@ -754,7 +754,7 @@ body {
 }
 .prc-title i { color: #D4896A; }
 
-.prc-info { display: flex; flex-direction: column; gap: 10px; }
+.prc-info { display: flex; flex-direction: column; gap: 4px; }
 .prc-item { display: flex; justify-content: space-between; font-size: 14px; }
 .prc-label { color: #B8A99A; }
 .prc-value { font-weight: 600; color: #3D3832; }
@@ -808,7 +808,7 @@ body {
 }
 .menu-item:last-child { border-bottom: none; }
 .menu-item:active { background: #F5F0EB; }
-.menu-item span { display: flex; align-items: center; gap: 10px; }
+.menu-item span { display: flex; align-items: center; gap: 4px; }
 .menu-item i:last-child { color: #E8DFD6; font-size: 12px; }
 
 /* ===== 底部导航 ===== */
@@ -948,7 +948,7 @@ body {
     padding: 13px 15px;
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: 4px;
     font-size: 13px;
 }
 .alert-yellow { background: #FEF3E2; border-left: 4px solid #E6A84C; color: #8B5E1A; }
@@ -1026,7 +1026,7 @@ body {
 /* ===== 两列瀑布流 Feed（首页） ===== */
 .masonry-feed {
     columns: 2;
-    column-gap: 10px;
+    column-gap: 4px;
     padding-bottom: 80px;
 }
 
@@ -1172,7 +1172,7 @@ body {
 .chat-input-bar {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
     padding: 12px 16px;
     border-top: 1px solid #F5F0EB;
     background: #fff;
@@ -1341,7 +1341,7 @@ body {
     padding: 14px 14px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
     box-shadow: 0 2px 8px rgba(245,166,35,0.2);
     cursor: pointer;
     border-left: 4px solid #F5A623;
@@ -1457,7 +1457,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 4px;
     background: rgba(255,255,255,0.95);
     backdrop-filter: blur(10px);
     border-radius: 28px;
@@ -1719,7 +1719,7 @@ body {
 .station-type-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 4px;
 }
 
 .station-type-check {
@@ -1788,7 +1788,7 @@ body {
 .station-related-user {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
     padding: 8px 10px;
     background: #F5F0EB;
     border-radius: 10px;
