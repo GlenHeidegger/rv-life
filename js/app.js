@@ -691,7 +691,7 @@ function makeMarkerIcon(type) {
     var html = '<div style="background:' + info.color + ';width:36px;height:36px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">' +
         '<i class="fas ' + info.icon + '" style="transform:rotate(45deg);color:#fff;font-size:14px;"></i>' +
         '</div>';
-    return L.divIcon({ html: html, className: '', iconSize: [36, 36], iconAnchor: [18, 36], popupAnchor: [0, -36] });
+    return L.divIcon({ html: html, className: '', iconSize: [36, 36], iconAnchor: [18, 36] });
 }
 
 function makeMultiTypeIcon(types) {
@@ -703,7 +703,7 @@ function makeMultiTypeIcon(types) {
     var html = '<div style="background:' + bg + ';width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;">' +
         '<div style="transform:rotate(45deg);color:#fff;font-size:11px;">' + icons + '</div>' +
         '</div>';
-    return L.divIcon({ html: html, className: '', iconSize: [40, 40], iconAnchor: [20, 40], popupAnchor: [0, -40] });
+    return L.divIcon({ html: html, className: '', iconSize: [40, 40], iconAnchor: [20, 40] });
 }
 
 // ===== 渲染标记 =====
@@ -716,7 +716,7 @@ function renderMarkers() {
         var icon = s.type.length > 1 ? makeMultiTypeIcon(s.type) : makeMarkerIcon(s.type[0]);
         var marker = L.marker([s.lat, s.lng], { icon: icon })
             .addTo(map);
-        marker.on('click', function(e) { L.DomEvent.stopPropagation(e); e.originalEvent.stopPropagation(); map.closePopup(); openStationDetail(s.id); });
+        marker.on('click', function(e) { L.DomEvent.stopPropagation(e); e.originalEvent.stopPropagation(); e.preventDefault(); openStationDetail(s.id); });
         markers.push(marker);
     });
 }
