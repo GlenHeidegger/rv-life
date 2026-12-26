@@ -1469,6 +1469,7 @@ body {
     box-shadow: 0 2px 12px rgba(0,0,0,.15);
     width: fit-content;
     max-width: calc(100% - 80px);
+    min-height: var(--fab-size);
 }
 .map-filter-bar::-webkit-scrollbar { display: none; }
 
@@ -1492,12 +1493,11 @@ body {
 
 /* 加号按钮样式（嵌在筛选栏中间，与社区页加号同尺寸） */
 .map-filter-fab {
-    margin: auto 0;
     width: var(--fab-size);
     height: var(--fab-size);
     min-width: var(--fab-size);
     display: flex;
-    align-items: stretch;
+    align-items: center;
     justify-content: center;
     padding: 0;
     border-radius: 50%;
@@ -1505,6 +1505,7 @@ body {
     color: #fff;
     box-shadow: 0 4px 20px rgba(212,137,106,.4);
     cursor: pointer;
+    flex-shrink: 0;
 }
 
 .map-filter-fab:active {
