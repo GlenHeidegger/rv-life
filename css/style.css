@@ -1493,6 +1493,9 @@ body {
 
 /* 加号按钮样式（嵌在筛选栏中间，与社区页加号同尺寸） */
 .map-filter-fab {
+    margin-top: auto;
+    margin-bottom: -8px;
+    margin-bottom: 0;
     width: var(--fab-size);
     height: var(--fab-size);
     min-width: var(--fab-size);
