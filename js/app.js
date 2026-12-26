@@ -716,7 +716,7 @@ function renderMarkers() {
         var icon = s.type.length > 1 ? makeMultiTypeIcon(s.type) : makeMarkerIcon(s.type[0]);
         var marker = L.marker([s.lat, s.lng], { icon: icon })
             .addTo(map);
-        marker.on('click', function() { openStationDetail(s.id); });
+        marker.on('click', function(e) { L.DomEvent.stopPropagation(e); openStationDetail(s.id); });
         markers.push(marker);
     });
 }
@@ -956,3 +956,11 @@ document.addEventListener('DOMContentLoaded', init);
 document.body.addEventListener('touchmove', function(e) {
     if (e.target.closest('.modal-content')) return;
 }, { passive: true });
+
+// 点击遮罩关闭弹窗
+document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+    overlay.addEventListener('click', function() {
+        var modal = overlay.closest('.modal');
+        if (modal) modal.style.display = 'none';
+    });
+});
