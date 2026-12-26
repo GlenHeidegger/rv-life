@@ -3,6 +3,11 @@
    风格：温暖、人情味、熟人社交
    ======================================== */
 
+:root {
+    --fab-bottom: 98px;
+    --fab-size: 54px;
+}
+
 *, *::before, *::after {
     margin: 0;
     padding: 0;
@@ -297,11 +302,11 @@ body {
 /* ===== 悬浮发帖按钮 ===== */
 .fab {
     position: fixed;
-    bottom: 90px;
+    bottom: var(--fab-bottom);
+    width: var(--fab-size);
+    height: var(--fab-size);
     left: 50%;
     transform: translateX(-50%);
-    width: 54px;
-    height: 54px;
     border-radius: 50%;
     background: linear-gradient(135deg, #D4896A, #E6A07A);
     color: #fff;
@@ -312,7 +317,7 @@ body {
     box-shadow: 0 4px 20px rgba(212,137,106,0.4);
     cursor: pointer;
     z-index: 100;
-    transition: transform 0.15s;
+    transition: transform .15s;
     border: none;
 }
 
@@ -1450,7 +1455,7 @@ body {
 /* 筛选栏（小红书式：加号嵌在中间） */
 .map-filter-bar {
     position: fixed;
-    bottom: 98px;
+    bottom: var(--fab-bottom);
     left: 50%;
     transform: translateX(-50%);
     z-index: 1200;
@@ -1488,7 +1493,11 @@ body {
 
 /* 加号按钮样式（嵌在筛选栏中间，与社区页加号同尺寸） */
 .map-filter-fab {
-    margin-top: -10px;
+    position: absolute;
+    bottom: var(--fab-bottom);
+    width: var(--fab-size);
+    height: var(--fab-size);
+    min-width: var(--fab-size);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1496,10 +1505,6 @@ body {
     border-radius: 50%;
     background: linear-gradient(135deg, #D4896A, #E6A07A);
     color: #fff;
-    width: 54px;
-    height: 54px;
-    min-width: 54px;
-    margin: 0 4px;
     box-shadow: 0 4px 20px rgba(212,137,106,.4);
     cursor: pointer;
 }
