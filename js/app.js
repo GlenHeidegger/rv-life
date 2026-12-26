@@ -716,7 +716,7 @@ function renderMarkers() {
         var icon = s.type.length > 1 ? makeMultiTypeIcon(s.type) : makeMarkerIcon(s.type[0]);
         var marker = L.marker([s.lat, s.lng], { icon: icon })
             .addTo(map);
-        marker.on('click', function(e) { L.DomEvent.stopPropagation(e); openStationDetail(s.id); });
+        marker.on('click', function(e) { L.DomEvent.stopPropagation(e); e.originalEvent.stopPropagation(); map.closePopup(); openStationDetail(s.id); });
         markers.push(marker);
     });
 }
