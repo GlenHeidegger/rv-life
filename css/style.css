@@ -1492,10 +1492,10 @@ body {
 
 /* 加号按钮样式（嵌在筛选栏中间，与社区页加号同尺寸） */
 .map-filter-fab {
-    position: fixed;
-    bottom: var(--fab-bottom);
-    left: 50%;
-    transform: translateX(-50%);
+    position: static;
+    bottom: auto;
+    left: auto;
+    transform: none;
     width: var(--fab-size);
     height: var(--fab-size);
     border-radius: 50%;
@@ -1507,7 +1507,7 @@ body {
     font-size: 22px;
     box-shadow: 0 4px 20px rgba(212,137,106,.4);
     cursor: pointer;
-    z-index: 1201;
+    flex-shrink: 0;
 }
 
 .map-filter-fab:active {
