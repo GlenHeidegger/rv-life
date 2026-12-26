@@ -1449,7 +1449,7 @@ body {
 
 /* 筛选栏（小红书式：加号嵌在中间） */
 .map-filter-bar {
-    position: absolute;
+    position: fixed;
     bottom: 98px;
     left: 50%;
     transform: translateX(-50%);
@@ -1488,15 +1488,19 @@ body {
 
 /* 加号按钮样式（嵌在筛选栏中间，与社区页加号同尺寸） */
 .map-filter-fab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 0;
     border-radius: 50%;
-    background: linear-gradient(135deg, #D4896A, #E8A088);
+    background: linear-gradient(135deg, #D4896A, #E6A07A);
     color: #fff;
     width: 54px;
     height: 54px;
     min-width: 54px;
     margin: 0 4px;
-    box-shadow: 0 4px 20px rgba(212,137,106,0.4);
+    box-shadow: 0 4px 20px rgba(212,137,106,.4);
+    cursor: pointer;
 }
 
 .map-filter-fab:active {
@@ -1545,7 +1549,7 @@ body {
     width: 52px;
     height: 52px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #D4896A, #E8A088);
+    background: linear-gradient(135deg, #D4896A, #E6A07A);
     color: #fff;
     display: flex;
     align-items: center;
@@ -1746,7 +1750,7 @@ body {
 .submit-station-btn {
     width: 100%;
     padding: 13px;
-    background: linear-gradient(135deg, #D4896A, #E8A088);
+    background: linear-gradient(135deg, #D4896A, #E6A07A);
     color: #fff;
     border: none;
     border-radius: 12px;
@@ -1800,7 +1804,7 @@ body {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #D4896A, #E8A088);
+    background: linear-gradient(135deg, #D4896A, #E6A07A);
     color: #fff;
     display: flex;
     align-items: center;
