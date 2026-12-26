@@ -1466,7 +1466,7 @@ body {
     background: rgba(255,255,255,0.95);
     backdrop-filter: blur(10px);
     border-radius: 28px;
-    padding: 6px 4px;
+    padding: 0 4px;
     box-shadow: 0 2px 12px rgba(0,0,0,.15);
     width: fit-content;
     max-width: calc(100% - 80px);
@@ -1493,8 +1493,6 @@ body {
 
 /* 加号按钮样式（嵌在筛选栏中间，与社区页加号同尺寸） */
 .map-filter-fab {
-    position: absolute;
-    bottom: var(--fab-bottom);
     width: var(--fab-size);
     height: var(--fab-size);
     min-width: var(--fab-size);
